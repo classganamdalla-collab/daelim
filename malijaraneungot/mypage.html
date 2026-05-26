@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>마이페이지 — 금박원해요</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css"/>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: { mint: { DEFAULT: '#1D9E75', light: '#E8F5F0', dark: '#178A63' } },
+          fontFamily: { sans: ['Pretendard', 'system-ui', 'sans-serif'] }
+        }
+      }
+    }
+  </script>
+  <style>
+    * { font-family: 'Pretendard', system-ui, sans-serif; }
+    .fade-in { opacity: 0; transform: translateY(20px); transition: opacity 0.5s ease, transform 0.5s ease; }
+    .fade-in.visible { opacity: 1; transform: translateY(0); }
+  </style>
+</head>
+<body class="bg-gray-50 text-gray-900">
+  <div id="navbar-placeholder"></div>
+
+  <!-- Header -->
+  <section class="pt-32 pb-12 bg-white border-b border-gray-100">
+    <div class="max-w-3xl mx-auto px-4 sm:px-6">
+      <span class="text-mint text-sm font-semibold tracking-wider">MY PAGE</span>
+      <h1 class="text-4xl sm:text-5xl font-bold text-gray-900 mt-3 mb-3 leading-tight">마이페이지</h1>
+      <p class="text-gray-500 text-lg">나의 예약 내역을 확인하고 관리하세요.</p>
+    </div>
+  </section>
+
+  <main class="py-12">
+    <div class="max-w-3xl mx-auto px-4 sm:px-6">
+
+      <!-- Booking Section -->
+      <div class="flex items-center justify-between mb-6">
+        <h2 class="text-xl font-bold text-gray-900" id="booking-count-label">내 예약 내역</h2>
+        <a href="booking.html" class="text-sm font-semibold text-mint hover:underline">+ 새 예약하기</a>
+      </div>
+
+      <!-- Bookings List -->
+      <div id="bookings-list" class="space-y-4"></div>
+
+      <!-- Empty State -->
+      <div id="empty-state" class="hidden">
+        <div class="bg-white rounded-3xl border border-gray-100 shadow-sm p-16 text-center">
+          <div class="text-6xl mb-5">📅</div>
+          <h3 class="text-xl font-bold text-gray-900 mb-2">아직 예약이 없어요</h3>
+          <p class="text-gray-500 mb-8 text-sm leading-relaxed">금박원해요의 플레이존, 스피치존, 패밀리카페를<br>지금 예약해보세요. 첫 상담은 무료입니다!</p>
+          <a href="booking.html" class="inline-block bg-mint text-white font-bold px-8 py-3.5 rounded-xl hover:bg-mint-dark transition-colors text-sm shadow-md shadow-mint/20">
+            예약하러 가기
+          </a>
+        </div>
+        <div class="mt-6 bg-mint-light rounded-2xl p-5 border border-mint/20">
+          <div class="flex items-start gap-3">
+            <svg class="w-5 h-5 text-mint flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            <div>
+              <p class="text-sm font-semibold text-gray-800 mb-1">예약 혜택 안내</p>
+              <ul class="text-xs text-gray-600 space-y-1">
+                <li>• 첫 방문 발달 평가 <strong class="text-mint">무료</strong></li>
+                <li>• 신규 멤버십 첫 달 <strong class="text-mint">50% 할인</strong></li>
+                <li>• 24시간 온라인 예약 · 취소 수수료 없음</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <div id="footer-placeholder"></div>
+  <script src="layout.js"></script>
+  <script>
+    const STORAGE_KEY = 'gbw_bookings';
+
+    const SPACE_ICONS = {
+      '플레이존': '🎪',
+      '스피치존': '🎙️',
+      '패밀리카페': '☕'
+    };
+
+    function getBookings() {
+      return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+    }
+
+    function saveBookings(bookings) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(bookings));
+    }
+
+    function getStatusBadge(status) {
+      if (status === '예약완료') return 'bg-mint-light text-mint';
+      if (status === '취소됨') return 'bg-gray-100 text-gray-400';
+      return 'bg-amber-50 text-amber-600';
+    }
+
+    function formatDate(isoStr) {
+      if (!isoStr) return '';
+      try {
+        return new Date(isoStr).toLocaleDateString('ko-KR', {
+          year: 'numeric', month: 'long', day: 'numeric', weekday: 'short'
+        });
+      } catch { return ''; }
+    }
+
+    function renderBookings() {
+      const bookings = getBookings();
+      const list = document.getElementById('bookings-list');
+      const empty = document.getElementById('empty-state');
+      const label = document.getElementById('booking-count-label');
+
+      const active = bookings.filter(b => b.status !== '취소됨');
+      label.textContent = `내 예약 내역 (${active.length}건)`;
+
+      if (bookings.length === 0) {
+        list.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+
+      const sorted = [...bookings].sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
+
+      list.innerHTML = sorted.map(booking => {
+        const spaces = Array.isArray(booking.spaces) ? booking.spaces : [booking.spaces];
+        const isCancelled = booking.status === '취소됨';
+        return `
+        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden ${isCancelled ? 'opacity-60' : ''}">
+          <div class="flex items-center justify-between px-5 py-3 border-b border-gray-50">
+            <span class="text-xs font-bold px-2.5 py-1 rounded-full ${getStatusBadge(booking.status)}">${booking.status}</span>
+            <span class="text-xs text-gray-400">${booking.createdAt ? formatDate(booking.createdAt) + ' 예약' : ''}</span>
+          </div>
+          <div class="p-5">
+            <div class="flex flex-wrap gap-2 mb-4">
+              ${spaces.map(s => `
+                <span class="inline-flex items-center gap-1.5 bg-mint-light text-mint text-xs font-semibold px-3 py-1.5 rounded-xl">
+                  ${SPACE_ICONS[s] || '📍'} ${s}
+                </span>
+              `).join('')}
+            </div>
+            <div class="grid grid-cols-2 gap-3 text-sm">
+              <div>
+                <p class="text-xs text-gray-400 mb-0.5">날짜</p>
+                <p class="font-semibold text-gray-900">${booking.date || '—'}</p>
+              </div>
+              <div>
+                <p class="text-xs text-gray-400 mb-0.5">시간</p>
+                <p class="font-semibold text-gray-900">${booking.time || '—'}</p>
+              </div>
+              <div>
+                <p class="text-xs text-gray-400 mb-0.5">예약자</p>
+                <p class="font-semibold text-gray-900">${booking.name || '—'}</p>
+              </div>
+            </div>
+          </div>
+          ${!isCancelled ? `
+          <div class="px-5 pb-4">
+            <button onclick="cancelBooking('${booking.id}')" class="w-full border border-gray-200 text-gray-500 text-sm font-semibold py-2.5 rounded-xl hover:border-red-300 hover:text-red-400 transition-colors">
+              예약 취소
+            </button>
+          </div>` : ''}
+        </div>`;
+      }).join('');
+    }
+
+    function cancelBooking(id) {
+      if (!confirm('예약을 취소할까요?')) return;
+      const bookings = getBookings();
+      const idx = bookings.findIndex(b => b.id === id);
+      if (idx !== -1) {
+        bookings[idx].status = '취소됨';
+        saveBookings(bookings);
+        renderBookings();
+        showToast('예약이 취소되었습니다.');
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      renderBookings();
+    });
+  </script>
+</body>
+</html>

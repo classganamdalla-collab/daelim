@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>커뮤니티 — 금박원해요</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css"/>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: { mint: { DEFAULT: '#1D9E75', light: '#E8F5F0', dark: '#178A63' } },
+          fontFamily: { sans: ['Pretendard', 'system-ui', 'sans-serif'] }
+        }
+      }
+    }
+  </script>
+  <style>
+    * { font-family: 'Pretendard', system-ui, sans-serif; }
+    .fade-in { opacity: 0; transform: translateY(20px); transition: opacity 0.5s ease, transform 0.5s ease; }
+    .fade-in.visible { opacity: 1; transform: translateY(0); }
+    .card-hover { transition: transform 0.2s ease, box-shadow 0.2s ease; cursor: pointer; }
+    .card-hover:hover { transform: translateY(-3px); box-shadow: 0 12px 30px rgba(29,158,117,0.1); }
+    .cat-btn.active { background: #1D9E75; color: white; border-color: #1D9E75; }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: #1D9E75; box-shadow: 0 0 0 3px rgba(29,158,117,0.1); }
+  </style>
+</head>
+<body class="bg-gray-50 text-gray-900">
+  <div id="navbar-placeholder"></div>
+
+  <!-- Header -->
+  <section class="pt-32 pb-12 bg-white border-b border-gray-100">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6">
+      <span class="text-mint text-sm font-semibold tracking-wider">COMMUNITY</span>
+      <h1 class="text-4xl sm:text-5xl font-bold text-gray-900 mt-3 mb-3 leading-tight">부모 커뮤니티</h1>
+      <p class="text-gray-500 text-lg">같은 고민을 나누고, 서로의 경험으로 성장해요.</p>
+    </div>
+  </section>
+
+  <!-- List View -->
+  <div id="list-view">
+    <section class="py-10">
+      <div class="max-w-4xl mx-auto px-4 sm:px-6">
+        <!-- Controls -->
+        <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6">
+          <div class="flex flex-wrap gap-2" id="cat-filters">
+            <button class="cat-btn active border border-mint rounded-xl px-4 py-2 text-sm font-semibold transition-colors" onclick="filterPosts('전체', this)">전체</button>
+            <button class="cat-btn border border-gray-200 text-gray-500 rounded-xl px-4 py-2 text-sm font-semibold transition-colors hover:border-gray-300" onclick="filterPosts('고민상담', this)">💬 고민상담</button>
+            <button class="cat-btn border border-gray-200 text-gray-500 rounded-xl px-4 py-2 text-sm font-semibold transition-colors hover:border-gray-300" onclick="filterPosts('정보공유', this)">📌 정보공유</button>
+            <button class="cat-btn border border-gray-200 text-gray-500 rounded-xl px-4 py-2 text-sm font-semibold transition-colors hover:border-gray-300" onclick="filterPosts('일상', this)">🌿 일상</button>
+            <button class="cat-btn border border-gray-200 text-gray-500 rounded-xl px-4 py-2 text-sm font-semibold transition-colors hover:border-gray-300" onclick="filterPosts('Q&A', this)">❓ Q&A</button>
+          </div>
+          <button onclick="openWriteModal()" class="flex-shrink-0 bg-mint text-white font-bold px-5 py-2.5 rounded-xl hover:bg-mint-dark transition-colors text-sm shadow-md shadow-mint/20">
+            ✏️ 글쓰기
+          </button>
+        </div>
+        <!-- Posts -->
+        <div id="posts-container" class="space-y-4"></div>
+        <div id="empty-state" class="hidden text-center py-20 text-gray-400">
+          <div class="text-5xl mb-4">💬</div>
+          <p class="font-semibold mb-2">아직 게시글이 없어요</p>
+          <p class="text-sm">첫 번째 글을 작성해보세요!</p>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Detail View -->
+  <div id="detail-view" class="hidden">
+    <section class="py-10">
+      <div class="max-w-3xl mx-auto px-4 sm:px-6">
+        <button onclick="showListView()" class="flex items-center gap-2 text-sm text-gray-500 hover:text-gray-900 mb-6 transition-colors">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+          목록으로
+        </button>
+        <div id="detail-content" class="bg-white rounded-3xl shadow-sm border border-gray-100 p-7 mb-5"></div>
+        <!-- Comments -->
+        <div class="bg-white rounded-3xl shadow-sm border border-gray-100 p-7">
+          <h3 class="font-bold text-gray-900 mb-5" id="comment-count-label">댓글 0개</h3>
+          <div id="comments-list" class="space-y-4 mb-6"></div>
+          <!-- Write comment -->
+          <div class="border-t border-gray-100 pt-5">
+            <h4 class="text-sm font-semibold text-gray-700 mb-3">댓글 작성</h4>
+            <div class="flex gap-3 mb-3">
+              <input id="comment-nick" type="text" placeholder="닉네임" class="w-32 border border-gray-200 rounded-xl px-3 py-2 text-sm transition-all"/>
+            </div>
+            <textarea id="comment-content" rows="2" placeholder="따뜻한 댓글을 남겨주세요." class="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm transition-all resize-none mb-3"></textarea>
+            <button onclick="addComment()" class="bg-mint text-white text-sm font-bold px-5 py-2.5 rounded-xl hover:bg-mint-dark transition-colors">댓글 등록</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Write Modal -->
+  <div id="write-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4">
+    <div class="absolute inset-0 bg-black/50 backdrop-blur-sm" onclick="closeWriteModal()"></div>
+    <div class="relative bg-white rounded-3xl shadow-2xl w-full max-w-lg p-7 z-10 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-6">
+        <h2 class="text-xl font-bold text-gray-900">새 글 작성</h2>
+        <button onclick="closeWriteModal()" class="p-2 text-gray-400 hover:text-gray-600 rounded-lg">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="space-y-4">
+        <div>
+          <label class="block text-sm font-semibold text-gray-700 mb-2">카테고리 <span class="text-red-400">*</span></label>
+          <select id="write-cat" class="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm transition-all bg-white">
+            <option value="고민상담">💬 고민상담</option>
+            <option value="정보공유">📌 정보공유</option>
+            <option value="일상">🌿 일상</option>
+            <option value="Q&A">❓ Q&A</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-sm font-semibold text-gray-700 mb-2">닉네임 <span class="text-red-400">*</span></label>
+          <input id="write-nick" type="text" placeholder="익명 엄마" class="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm transition-all"/>
+        </div>
+        <div>
+          <label class="block text-sm font-semibold text-gray-700 mb-2">제목 <span class="text-red-400">*</span></label>
+          <input id="write-title" type="text" placeholder="제목을 입력해주세요" class="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm transition-all"/>
+        </div>
+        <div>
+          <label class="block text-sm font-semibold text-gray-700 mb-2">내용 <span class="text-red-400">*</span></label>
+          <textarea id="write-content" rows="5" placeholder="내용을 입력해주세요. 서로를 존중하는 따뜻한 글 부탁드려요." class="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm transition-all resize-none"></textarea>
+        </div>
+      </div>
+      <div class="flex gap-3 mt-6">
+        <button onclick="closeWriteModal()" class="flex-1 border border-gray-200 text-gray-600 font-semibold py-3 rounded-xl hover:border-gray-300 transition-colors text-sm">취소</button>
+        <button onclick="submitPost()" class="flex-1 bg-mint text-white font-bold py-3 rounded-xl hover:bg-mint-dark transition-colors text-sm shadow-md shadow-mint/20">등록하기</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="footer-placeholder"></div>
+  <script src="layout.js"></script>
+  <script>
+    const STORAGE_KEY = 'gbw_community_posts';
+    let currentFilter = '전체';
+    let currentPostId = null;
+
+    const SAMPLE_POSTS = [
+      {
+        id: '1716300001000',
+        category: '고민상담',
+        nickname: '걱정많은엄마',
+        title: '36개월인데 아직 두 단어를 안 써요',
+        content: '아이가 이제 만 3세인데 아직 "엄마 물" 같은 두 단어 조합을 잘 안 해요. 낱말은 제법 말하는데 문장으로 연결이 잘 안 되더라고요. 주변 또래들은 벌써 문장으로 말하는 것 같아서 걱정이 돼서요. 혹시 비슷한 경험 있으신 분 있나요? 전문가 상담을 받아야 할까요?',
+        likes: 12,
+        comments: [
+          { id: '1', nickname: '경험많은아빠', content: '저희도 비슷했어요! 36개월 즈음에 갑자기 폭발하더라고요. 너무 걱정 마세요 :)', timestamp: '2026-05-22T09:15:00Z' },
+          { id: '2', nickname: '언어치료사맘', content: '36개월에 두 낱말 조합이 없다면 전문가 상담 한번 받아보시는 걸 권해드려요. 빠를수록 효과가 좋아요!', timestamp: '2026-05-22T10:30:00Z' }
+        ],
+        timestamp: '2026-05-22T08:00:00Z',
+        likedByMe: false
+      },
+      {
+        id: '1716300002000',
+        category: '정보공유',
+        nickname: '통합놀이팬',
+        title: '통합놀이존 다녀온 후기, 우리 아이가 달라졌어요',
+        content: '지난주에 금박원해요 통합놀이존 처음 다녀왔는데요, 정말 깜짝 놀랐어요! 발달지연 아이와 일반 아이들이 같이 노는 환경이 이렇게 자연스러울 수 있구나 싶었고, 우리 아이도 처음에는 조심스러워하다가 자연스럽게 섞여서 놀더라고요. 집에 와서도 그날 만난 친구 이야기를 하더라고요. 꼭 한번 가보세요!',
+        likes: 28,
+        comments: [
+          { id: '1', nickname: '놀이좋아', content: '저도 가고 싶어요! 예약은 어떻게 하나요?', timestamp: '2026-05-23T11:00:00Z' }
+        ],
+        timestamp: '2026-05-23T07:30:00Z',
+        likedByMe: false
+      },
+      {
+        id: '1716300003000',
+        category: '일상',
+        nickname: '카페러버맘',
+        title: '오늘 카페에서 다른 엄마랑 수다 떨었네요',
+        content: '치료 기다리면서 파스쿠찌 커피 마시다가 옆에 앉은 엄마랑 이야기하게 됐어요. 비슷한 고민이 있으셔서 한참 수다 떨었는데, 이렇게 자연스럽게 부모들끼리 만날 수 있는 공간이 진짜 좋더라고요. 카페 분위기도 너무 좋고 커피도 맛있고 ㅠㅠ 아이 치료받는 동안 저도 힐링하고 온 기분이에요!',
+        likes: 45,
+        comments: [],
+        timestamp: '2026-05-24T14:20:00Z',
+        likedByMe: false
+      },
+      {
+        id: '1716300004000',
+        category: 'Q&A',
+        nickname: '초보맘',
+        title: '스피치존 예약은 며칠 전에 해야 하나요?',
+        content: '처음 방문 예정인데요, 스피치존 1:1 치료 예약을 얼마나 미리 해야 하나요? 당일 예약도 가능한지, 아니면 일주일 전에는 해야 하는지 궁금해요. 그리고 첫 방문이면 초기 평가 먼저 받아야 하나요?',
+        likes: 7,
+        comments: [
+          { id: '1', nickname: '센터이용중', content: '저는 보통 3~4일 전에 예약했어요. 주말은 금방 차니까 일주일 전에 하시는 걸 추천해요!', timestamp: '2026-05-24T16:00:00Z' },
+          { id: '2', nickname: '금박원해요', content: '첫 방문 시 초기 발달 평가(무료)를 먼저 받으시고 치료 계획을 세우게 됩니다. 예약 페이지에서 온라인 예약해 주세요!', timestamp: '2026-05-24T17:00:00Z' }
+        ],
+        timestamp: '2026-05-24T15:00:00Z',
+        likedByMe: false
+      },
+      {
+        id: '1716300005000',
+        category: '정보공유',
+        nickname: '발달전문가맘',
+        title: '연령별 발달가이드 진짜 도움돼요',
+        content: '금박원해요 홈페이지에 있는 발달가이드 읽어보셨나요? 연령별로 어떤 언어 발달이 이루어져야 하는지 너무 잘 정리되어 있더라고요. 저는 이걸 읽고 나서야 우리 아이가 어느 단계에 있는지 파악이 됐어요. 막연히 "느린 것 같다" 고 걱정만 했는데, 구체적으로 뭘 확인해야 할지 알게 됐어요. 체크리스트도 있어서 집에서 바로 해볼 수 있었고요.',
+        likes: 33,
+        comments: [
+          { id: '1', nickname: '정보공유짱', content: '저도 그 가이드 완전 애용해요! 자가진단 테스트도 있더라고요.', timestamp: '2026-05-25T09:00:00Z' }
+        ],
+        timestamp: '2026-05-25T08:00:00Z',
+        likedByMe: false
+      },
+      {
+        id: '1716300006000',
+        category: '고민상담',
+        nickname: '두아이엄마',
+        title: '또래보다 말이 느린 것 같아 걱정이에요',
+        content: '둘째가 이제 28개월인데, 첫째 때랑 비교하면 말이 많이 느린 것 같아요. 어린이집 선생님도 언어 발달을 좀 더 지켜보자고 하셨는데, "지켜본다"는 게 어느 정도까지를 말씀하시는 건지 모르겠어요. 지금 전문가 상담을 받는 게 좋을까요, 아니면 좀 더 기다려봐야 할까요? 아이를 치료실에 데려가는 게 왠지 겁도 나고 창피하기도 하고요. ㅠ',
+        likes: 19,
+        comments: [
+          { id: '1', nickname: '먼저간엄마', content: '저도 그런 생각에 6개월 늦게 갔는데, 전문가는 빨리 올수록 좋다고 하더라고요. 창피한 거 아니에요! 여기는 편견 없는 공간이니까 편하게 오세요.', timestamp: '2026-05-25T20:00:00Z' }
+        ],
+        timestamp: '2026-05-25T19:00:00Z',
+        likedByMe: false
+      }
+    ];
+
+    function getPosts() {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(SAMPLE_POSTS));
+        return SAMPLE_POSTS;
+      }
+      return JSON.parse(raw);
+    }
+
+    function savePosts(posts) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(posts));
+    }
+
+    const CAT_COLORS = {
+      '고민상담': 'bg-rose-50 text-rose-600',
+      '정보공유': 'bg-sky-50 text-sky-600',
+      '일상':     'bg-amber-50 text-amber-600',
+      'Q&A':      'bg-purple-50 text-purple-600'
+    };
+
+    const CAT_ICONS = {
+      '고민상담': '💬',
+      '정보공유': '📌',
+      '일상':     '🌿',
+      'Q&A':      '❓'
+    };
+
+    function timeAgo(iso) {
+      const diff = (Date.now() - new Date(iso).getTime()) / 1000;
+      if (diff < 60) return '방금 전';
+      if (diff < 3600) return `${Math.floor(diff/60)}분 전`;
+      if (diff < 86400) return `${Math.floor(diff/3600)}시간 전`;
+      return `${Math.floor(diff/86400)}일 전`;
+    }
+
+    function renderPosts() {
+      const posts = getPosts();
+      const filtered = currentFilter === '전체' ? posts : posts.filter(p => p.category === currentFilter);
+      const container = document.getElementById('posts-container');
+      const empty = document.getElementById('empty-state');
+
+      if (filtered.length === 0) {
+        container.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+
+      const sorted = [...filtered].sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+      container.innerHTML = sorted.map(post => `
+        <div class="card-hover bg-white rounded-2xl shadow-sm border border-gray-100 p-5" onclick="showDetail('${post.id}')">
+          <div class="flex items-start justify-between gap-3">
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center gap-2 mb-2 flex-wrap">
+                <span class="inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1 rounded-full ${CAT_COLORS[post.category]}">
+                  ${CAT_ICONS[post.category]} ${post.category}
+                </span>
+                <span class="text-xs text-gray-400">${post.nickname}</span>
+                <span class="text-xs text-gray-300">·</span>
+                <span class="text-xs text-gray-400">${timeAgo(post.timestamp)}</span>
+              </div>
+              <h3 class="font-bold text-gray-900 mb-1.5 truncate">${post.title}</h3>
+              <p class="text-sm text-gray-500 line-clamp-2 leading-relaxed">${post.content}</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-4 mt-4 pt-3 border-t border-gray-50">
+            <span class="flex items-center gap-1.5 text-xs text-gray-400">
+              <svg class="w-3.5 h-3.5" fill="${post.likedByMe ? '#1D9E75' : 'none'}" stroke="${post.likedByMe ? '#1D9E75' : 'currentColor'}" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg>
+              ${post.likes}
+            </span>
+            <span class="flex items-center gap-1.5 text-xs text-gray-400">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/></svg>
+              ${post.comments.length}
+            </span>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function filterPosts(cat, btn) {
+      currentFilter = cat;
+      document.querySelectorAll('.cat-btn').forEach(b => {
+        b.classList.remove('active', 'bg-mint', 'text-white', 'border-mint');
+        b.classList.add('border-gray-200', 'text-gray-500');
+      });
+      btn.classList.add('active');
+      btn.classList.remove('border-gray-200', 'text-gray-500');
+      renderPosts();
+    }
+
+    function showDetail(id) {
+      const posts = getPosts();
+      const post = posts.find(p => p.id === id);
+      if (!post) return;
+      currentPostId = id;
+
+      document.getElementById('list-view').classList.add('hidden');
+      document.getElementById('detail-view').classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+
+      document.getElementById('detail-content').innerHTML = `
+        <div class="flex items-center gap-2 mb-4 flex-wrap">
+          <span class="inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1 rounded-full ${CAT_COLORS[post.category]}">${CAT_ICONS[post.category]} ${post.category}</span>
+          <span class="text-sm text-gray-500">${post.nickname}</span>
+          <span class="text-xs text-gray-300">·</span>
+          <span class="text-xs text-gray-400">${timeAgo(post.timestamp)}</span>
+        </div>
+        <h1 class="text-2xl font-bold text-gray-900 mb-5">${post.title}</h1>
+        <p class="text-gray-600 leading-relaxed whitespace-pre-wrap text-[15px] mb-8">${post.content}</p>
+        <div class="flex items-center gap-4 pt-5 border-t border-gray-100">
+          <button onclick="toggleLike('${post.id}')" id="like-btn" class="flex items-center gap-2 px-4 py-2 rounded-xl border transition-colors ${post.likedByMe ? 'border-mint bg-mint-light text-mint' : 'border-gray-200 text-gray-500 hover:border-mint hover:text-mint'}">
+            <svg class="w-4 h-4" fill="${post.likedByMe ? '#1D9E75' : 'none'}" stroke="${post.likedByMe ? '#1D9E75' : 'currentColor'}" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg>
+            <span id="like-count" class="text-sm font-semibold">${post.likes}</span>
+          </button>
+        </div>
+      `;
+
+      renderComments(post);
+    }
+
+    function renderComments(post) {
+      const label = document.getElementById('comment-count-label');
+      const list = document.getElementById('comments-list');
+      label.textContent = `댓글 ${post.comments.length}개`;
+      if (post.comments.length === 0) {
+        list.innerHTML = '<p class="text-sm text-gray-400 text-center py-4">아직 댓글이 없어요. 첫 댓글을 남겨보세요!</p>';
+        return;
+      }
+      list.innerHTML = post.comments.map(c => `
+        <div class="flex items-start gap-3 py-3 border-b border-gray-50 last:border-0">
+          <div class="w-8 h-8 bg-mint-light rounded-full flex items-center justify-center flex-shrink-0 text-mint font-bold text-xs">
+            ${c.nickname.charAt(0)}
+          </div>
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center gap-2 mb-1">
+              <span class="text-sm font-semibold text-gray-900">${c.nickname}</span>
+              <span class="text-xs text-gray-400">${timeAgo(c.timestamp)}</span>
+            </div>
+            <p class="text-sm text-gray-600 leading-relaxed">${c.content}</p>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function toggleLike(id) {
+      const posts = getPosts();
+      const post = posts.find(p => p.id === id);
+      if (!post) return;
+      post.likedByMe = !post.likedByMe;
+      post.likes += post.likedByMe ? 1 : -1;
+      savePosts(posts);
+
+      const btn = document.getElementById('like-btn');
+      const count = document.getElementById('like-count');
+      count.textContent = post.likes;
+      btn.className = `flex items-center gap-2 px-4 py-2 rounded-xl border transition-colors ${post.likedByMe ? 'border-mint bg-mint-light text-mint' : 'border-gray-200 text-gray-500 hover:border-mint hover:text-mint'}`;
+      btn.querySelector('svg').setAttribute('fill', post.likedByMe ? '#1D9E75' : 'none');
+      btn.querySelector('svg').setAttribute('stroke', post.likedByMe ? '#1D9E75' : 'currentColor');
+    }
+
+    function addComment() {
+      const nick = document.getElementById('comment-nick').value.trim();
+      const content = document.getElementById('comment-content').value.trim();
+      if (!nick) { showToast('닉네임을 입력해주세요.', 'error'); return; }
+      if (!content) { showToast('댓글 내용을 입력해주세요.', 'error'); return; }
+
+      const posts = getPosts();
+      const post = posts.find(p => p.id === currentPostId);
+      if (!post) return;
+      post.comments.push({ id: Date.now().toString(), nickname: nick, content, timestamp: new Date().toISOString() });
+      savePosts(posts);
+      renderComments(post);
+      document.getElementById('comment-nick').value = '';
+      document.getElementById('comment-content').value = '';
+      showToast('댓글이 등록되었습니다!');
+    }
+
+    function showListView() {
+      document.getElementById('detail-view').classList.add('hidden');
+      document.getElementById('list-view').classList.remove('hidden');
+      currentPostId = null;
+      renderPosts();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function openWriteModal() {
+      document.getElementById('write-modal').classList.remove('hidden');
+    }
+
+    function closeWriteModal() {
+      document.getElementById('write-modal').classList.add('hidden');
+      document.getElementById('write-nick').value = '';
+      document.getElementById('write-title').value = '';
+      document.getElementById('write-content').value = '';
+    }
+
+    function submitPost() {
+      const cat = document.getElementById('write-cat').value;
+      const nick = document.getElementById('write-nick').value.trim();
+      const title = document.getElementById('write-title').value.trim();
+      const content = document.getElementById('write-content').value.trim();
+      if (!nick) { showToast('닉네임을 입력해주세요.', 'error'); return; }
+      if (!title) { showToast('제목을 입력해주세요.', 'error'); return; }
+      if (!content) { showToast('내용을 입력해주세요.', 'error'); return; }
+
+      const posts = getPosts();
+      posts.unshift({
+        id: Date.now().toString(),
+        category: cat,
+        nickname: nick,
+        title,
+        content,
+        likes: 0,
+        comments: [],
+        timestamp: new Date().toISOString(),
+        likedByMe: false
+      });
+      savePosts(posts);
+      closeWriteModal();
+      currentFilter = '전체';
+      document.querySelectorAll('.cat-btn').forEach((b, i) => {
+        if (i === 0) { b.classList.add('active'); b.classList.remove('border-gray-200','text-gray-500'); }
+        else { b.classList.remove('active'); b.classList.add('border-gray-200','text-gray-500'); }
+      });
+      renderPosts();
+      showToast('글이 등록되었습니다!');
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      getPosts(); // init sample data
+      renderPosts();
+    });
+  </script>
+</body>
+</html>

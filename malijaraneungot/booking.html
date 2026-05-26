@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>예약하기 — 금박원해요</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css"/>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: { mint: { DEFAULT: '#1D9E75', light: '#E8F5F0', dark: '#178A63' } },
+          fontFamily: { sans: ['Pretendard', 'system-ui', 'sans-serif'] }
+        }
+      }
+    }
+  </script>
+  <style>
+    * { font-family: 'Pretendard', system-ui, sans-serif; }
+    .fade-in { opacity: 0; transform: translateY(16px); transition: opacity 0.5s ease, transform 0.5s ease; }
+    .fade-in.visible { opacity: 1; transform: translateY(0); }
+    .space-card { transition: all 0.2s ease; cursor: pointer; }
+    .space-card:hover { transform: translateY(-2px); }
+    .space-card.selected { border-color: #1D9E75; background: #E8F5F0; }
+    .space-card.selected .card-check { opacity: 1; }
+    .card-check { opacity: 0; transition: opacity 0.2s; }
+    .date-btn { transition: all 0.15s ease; cursor: pointer; }
+    .date-btn:hover:not(:disabled) { border-color: #1D9E75; color: #1D9E75; }
+    .date-btn.selected { background: #1D9E75; color: white; border-color: #1D9E75; }
+    .time-btn { transition: all 0.15s ease; cursor: pointer; }
+    .time-btn:hover:not(:disabled) { border-color: #1D9E75; color: #1D9E75; }
+    .time-btn.selected { background: #1D9E75; color: white; border-color: #1D9E75; }
+    .time-btn:disabled { opacity: 0.35; cursor: not-allowed; background: #f9fafb; }
+    .step-item { transition: all 0.3s; }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: #1D9E75; box-shadow: 0 0 0 3px rgba(29,158,117,0.1); }
+    .slide-enter { animation: slideIn 0.3s ease; }
+    @keyframes slideIn { from { opacity: 0; transform: translateX(20px); } to { opacity: 1; transform: translateX(0); } }
+  </style>
+</head>
+<body class="bg-gray-50 text-gray-900">
+  <div id="navbar-placeholder"></div>
+
+  <main class="pt-24 pb-20">
+    <div class="max-w-3xl mx-auto px-4 sm:px-6">
+
+      <!-- Header -->
+      <div class="mb-10 text-center">
+        <h1 class="text-3xl font-bold text-gray-900 mb-2">예약하기</h1>
+        <p class="text-gray-500 text-sm">아래 단계를 따라 예약을 완료해주세요.</p>
+      </div>
+
+      <!-- Step Indicator -->
+      <div class="flex items-center mb-10" id="step-indicator">
+        <div class="step-item flex items-center gap-2" data-step="1">
+          <div id="step-circle-1" class="w-9 h-9 rounded-full bg-mint text-white flex items-center justify-center text-sm font-bold flex-shrink-0 transition-colors">1</div>
+          <span id="step-label-1" class="text-sm font-semibold text-mint hidden sm:block">공간 선택</span>
+        </div>
+        <div class="flex-1 h-px bg-gray-200 mx-3" id="step-line-1"></div>
+        <div class="step-item flex items-center gap-2" data-step="2">
+          <div id="step-circle-2" class="w-9 h-9 rounded-full bg-gray-200 text-gray-400 flex items-center justify-center text-sm font-bold flex-shrink-0 transition-colors">2</div>
+          <span id="step-label-2" class="text-sm font-semibold text-gray-400 hidden sm:block">날짜 선택</span>
+        </div>
+        <div class="flex-1 h-px bg-gray-200 mx-3" id="step-line-2"></div>
+        <div class="step-item flex items-center gap-2" data-step="3">
+          <div id="step-circle-3" class="w-9 h-9 rounded-full bg-gray-200 text-gray-400 flex items-center justify-center text-sm font-bold flex-shrink-0 transition-colors">3</div>
+          <span id="step-label-3" class="text-sm font-semibold text-gray-400 hidden sm:block">시간 선택</span>
+        </div>
+        <div class="flex-1 h-px bg-gray-200 mx-3" id="step-line-3"></div>
+        <div class="step-item flex items-center gap-2" data-step="4">
+          <div id="step-circle-4" class="w-9 h-9 rounded-full bg-gray-200 text-gray-400 flex items-center justify-center text-sm font-bold flex-shrink-0 transition-colors">4</div>
+          <span id="step-label-4" class="text-sm font-semibold text-gray-400 hidden sm:block">예약 확정</span>
+        </div>
+      </div>
+
+      <!-- Step 1: 공간 선택 -->
+      <div id="step-1" class="bg-white rounded-3xl shadow-sm border border-gray-100 p-6 sm:p-8 slide-enter">
+        <h2 class="text-xl font-bold text-gray-900 mb-2">어떤 공간을 예약하시겠어요?</h2>
+        <p class="text-sm text-gray-500 mb-6">이용할 공간을 선택해주세요. 중복 선택이 가능합니다.</p>
+        <div class="grid sm:grid-cols-3 gap-4 mb-8">
+          <div class="space-card border-2 border-gray-100 rounded-2xl p-5 relative" onclick="toggleSpace(this, 'playzone')">
+            <div class="card-check absolute top-3 right-3 w-5 h-5 bg-mint rounded-full flex items-center justify-center">
+              <svg class="w-3 h-3 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg>
+            </div>
+            <div class="text-3xl mb-3">🎪</div>
+            <h3 class="font-bold text-gray-900 mb-1 text-sm">플레이존</h3>
+            <p class="text-xs text-gray-500 leading-relaxed">감각 자극 놀이 / 역할놀이</p>
+            <div class="mt-3 text-xs text-mint font-semibold">입장료 포함</div>
+          </div>
+          <div class="space-card border-2 border-gray-100 rounded-2xl p-5 relative" onclick="toggleSpace(this, 'speechzone')">
+            <div class="card-check absolute top-3 right-3 w-5 h-5 bg-mint rounded-full flex items-center justify-center">
+              <svg class="w-3 h-3 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg>
+            </div>
+            <div class="text-3xl mb-3">🎙️</div>
+            <h3 class="font-bold text-gray-900 mb-1 text-sm">스피치존</h3>
+            <p class="text-xs text-gray-500 leading-relaxed">1:1 언어재활치료 세션</p>
+            <div class="mt-3 text-xs text-mint font-semibold">40분 기준</div>
+          </div>
+          <div class="space-card border-2 border-gray-100 rounded-2xl p-5 relative" onclick="toggleSpace(this, 'cafe')">
+            <div class="card-check absolute top-3 right-3 w-5 h-5 bg-mint rounded-full flex items-center justify-center">
+              <svg class="w-3 h-3 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg>
+            </div>
+            <div class="text-3xl mb-3">☕</div>
+            <h3 class="font-bold text-gray-900 mb-1 text-sm">패밀리카페</h3>
+            <p class="text-xs text-gray-500 leading-relaxed">부모 대기 / 음료 · 스낵</p>
+            <div class="mt-3 text-xs text-mint font-semibold">예약 없이 가능</div>
+          </div>
+        </div>
+        <div class="flex justify-between items-center">
+          <span id="space-error" class="text-xs text-red-400 hidden">공간을 1개 이상 선택해주세요.</span>
+          <span></span>
+          <button onclick="goToStep(2)" class="bg-mint text-white font-bold px-7 py-3 rounded-xl hover:bg-mint-dark transition-colors text-sm">다음 →</button>
+        </div>
+      </div>
+
+      <!-- Step 2: 날짜 선택 -->
+      <div id="step-2" class="hidden bg-white rounded-3xl shadow-sm border border-gray-100 p-6 sm:p-8 slide-enter">
+        <h2 class="text-xl font-bold text-gray-900 mb-2">날짜를 선택해주세요</h2>
+        <p class="text-sm text-gray-500 mb-6">오늘부터 2주 내 예약 가능합니다.</p>
+        <div id="date-grid" class="grid grid-cols-7 gap-2 mb-3">
+          <!-- JS로 생성 -->
+        </div>
+        <div class="flex gap-2 mb-6 mt-3">
+          <div class="flex items-center gap-1.5 text-xs text-gray-400"><div class="w-3 h-3 rounded bg-mint"></div><span>선택됨</span></div>
+          <div class="flex items-center gap-1.5 text-xs text-gray-400"><div class="w-3 h-3 rounded bg-gray-100 border"></div><span>예약 가능</span></div>
+        </div>
+        <div class="flex justify-between">
+          <button onclick="goToStep(1)" class="border border-gray-200 text-gray-600 font-semibold px-6 py-3 rounded-xl hover:border-gray-300 transition-colors text-sm">← 이전</button>
+          <button onclick="goToStep(3)" class="bg-mint text-white font-bold px-7 py-3 rounded-xl hover:bg-mint-dark transition-colors text-sm">다음 →</button>
+        </div>
+      </div>
+
+      <!-- Step 3: 시간 선택 -->
+      <div id="step-3" class="hidden bg-white rounded-3xl shadow-sm border border-gray-100 p-6 sm:p-8 slide-enter">
+        <h2 class="text-xl font-bold text-gray-900 mb-2">시간을 선택해주세요</h2>
+        <p id="selected-date-display" class="text-sm text-gray-500 mb-6"></p>
+        <div class="space-y-5 mb-8">
+          <div>
+            <div class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-3">오전</div>
+            <div class="grid grid-cols-4 sm:grid-cols-5 gap-2" id="morning-slots"></div>
+          </div>
+          <div>
+            <div class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-3">오후</div>
+            <div class="grid grid-cols-4 sm:grid-cols-5 gap-2" id="afternoon-slots"></div>
+          </div>
+          <div>
+            <div class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-3">저녁</div>
+            <div class="grid grid-cols-4 sm:grid-cols-5 gap-2" id="evening-slots"></div>
+          </div>
+        </div>
+        <div class="flex items-center gap-3 mb-6">
+          <div class="flex items-center gap-1.5 text-xs text-gray-400"><div class="w-3 h-3 rounded bg-mint"></div><span>선택됨</span></div>
+          <div class="flex items-center gap-1.5 text-xs text-gray-400"><div class="w-3 h-3 rounded border border-gray-200"></div><span>예약 가능</span></div>
+          <div class="flex items-center gap-1.5 text-xs text-gray-400"><div class="w-3 h-3 rounded bg-gray-100 opacity-40"></div><span>마감</span></div>
+        </div>
+
+        <!-- 대기 중 자료 -->
+        <div class="bg-mint-light border border-mint/20 rounded-2xl p-5 mb-6">
+          <div class="flex items-start gap-3">
+            <svg class="w-5 h-5 text-mint flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+            <div class="flex-1">
+              <div class="text-sm font-bold text-gray-900 mb-1">예약 확정 후 받으실 자료</div>
+              <p class="text-xs text-gray-600 mb-3">대기 시간을 더 알차게! 예약 완료 후 아래 자료를 이메일로 보내드려요.</p>
+              <div class="grid grid-cols-2 gap-2">
+                <div class="bg-white rounded-lg p-2.5 flex items-center gap-2">
+                  <span class="text-base">📋</span>
+                  <span class="text-xs text-gray-700">초기 상담 설문지</span>
+                </div>
+                <div class="bg-white rounded-lg p-2.5 flex items-center gap-2">
+                  <span class="text-base">📖</span>
+                  <span class="text-xs text-gray-700">연령별 발달 체크리스트</span>
+                </div>
+                <div class="bg-white rounded-lg p-2.5 flex items-center gap-2">
+                  <span class="text-base">🎮</span>
+                  <span class="text-xs text-gray-700">언어발달 놀이 가이드</span>
+                </div>
+                <div class="bg-white rounded-lg p-2.5 flex items-center gap-2">
+                  <span class="text-base">🗺️</span>
+                  <span class="text-xs text-gray-700">센터 오시는 길</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex justify-between">
+          <button onclick="goToStep(2)" class="border border-gray-200 text-gray-600 font-semibold px-6 py-3 rounded-xl hover:border-gray-300 transition-colors text-sm">← 이전</button>
+          <button onclick="goToStep(4)" class="bg-mint text-white font-bold px-7 py-3 rounded-xl hover:bg-mint-dark transition-colors text-sm">다음 →</button>
+        </div>
+      </div>
+
+      <!-- Step 4: 예약 확정 -->
+      <div id="step-4" class="hidden slide-enter">
+        <!-- 예약 요약 -->
+        <div class="bg-white rounded-3xl shadow-sm border border-gray-100 p-6 sm:p-8 mb-5">
+          <h2 class="text-xl font-bold text-gray-900 mb-5">예약 내용 확인</h2>
+          <div class="space-y-3 mb-6">
+            <div class="flex items-center justify-between py-3 border-b border-gray-50">
+              <span class="text-sm text-gray-500">선택 공간</span>
+              <span id="summary-space" class="text-sm font-semibold text-gray-900"></span>
+            </div>
+            <div class="flex items-center justify-between py-3 border-b border-gray-50">
+              <span class="text-sm text-gray-500">예약 날짜</span>
+              <span id="summary-date" class="text-sm font-semibold text-gray-900"></span>
+            </div>
+            <div class="flex items-center justify-between py-3">
+              <span class="text-sm text-gray-500">예약 시간</span>
+              <span id="summary-time" class="text-sm font-semibold text-gray-900"></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 연락처 입력 -->
+        <div class="bg-white rounded-3xl shadow-sm border border-gray-100 p-6 sm:p-8">
+          <h2 class="text-xl font-bold text-gray-900 mb-5">연락처 입력</h2>
+          <div class="space-y-4">
+            <div>
+              <label class="block text-sm font-semibold text-gray-700 mb-2">보호자 이름 <span class="text-red-400">*</span></label>
+              <input id="input-name" type="text" placeholder="홍길동" class="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm transition-all"/>
+            </div>
+            <div>
+              <label class="block text-sm font-semibold text-gray-700 mb-2">휴대폰 번호 <span class="text-red-400">*</span></label>
+              <input id="input-phone" type="tel" placeholder="010-0000-0000" class="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm transition-all"/>
+            </div>
+            <div>
+              <label class="block text-sm font-semibold text-gray-700 mb-2">자료 수신 이메일</label>
+              <input id="input-email" type="email" placeholder="example@email.com" class="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm transition-all"/>
+            </div>
+            <div>
+              <label class="block text-sm font-semibold text-gray-700 mb-2">아이 나이 / 요청사항</label>
+              <textarea id="input-note" rows="3" placeholder="예: 만 3세 / 언어발달 지연 상담 원함" class="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm transition-all resize-none"></textarea>
+            </div>
+            <div class="flex items-start gap-3 mt-2">
+              <input id="agree-privacy" type="checkbox" class="mt-0.5 accent-mint w-4 h-4 cursor-pointer"/>
+              <label for="agree-privacy" class="text-xs text-gray-500 cursor-pointer">개인정보 수집 및 이용에 동의합니다. (예약 안내 목적으로만 사용되며 예약 완료 후 즉시 삭제됩니다.)</label>
+            </div>
+          </div>
+          <div class="flex justify-between mt-6">
+            <button onclick="goToStep(3)" class="border border-gray-200 text-gray-600 font-semibold px-6 py-3 rounded-xl hover:border-gray-300 transition-colors text-sm">← 이전</button>
+            <button onclick="submitBooking()" class="bg-mint text-white font-bold px-8 py-3 rounded-xl hover:bg-mint-dark transition-colors text-sm shadow-md shadow-mint/25">예약 확정하기</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 5: 완료 -->
+      <div id="step-done" class="hidden bg-white rounded-3xl shadow-sm border border-gray-100 p-10 text-center slide-enter">
+        <div class="w-20 h-20 bg-mint-light rounded-full flex items-center justify-center mx-auto mb-6">
+          <svg class="w-10 h-10 text-mint" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        </div>
+        <h2 class="text-2xl font-bold text-gray-900 mb-3">예약이 완료되었습니다!</h2>
+        <p class="text-gray-500 text-sm mb-6 leading-relaxed">예약 확인 문자가 입력하신 번호로 발송됩니다.<br>입력하신 이메일로 대기 자료를 보내드려요.</p>
+        <div id="booking-summary-done" class="bg-gray-50 rounded-2xl p-5 text-left mb-8 space-y-2">
+        </div>
+        <div class="space-y-3">
+          <p class="text-xs text-gray-400">당일 취소 시 <strong>02-1234-5678</strong>로 연락 주세요.</p>
+          <div class="flex gap-3 justify-center">
+            <a href="guide.html" class="bg-mint-light text-mint font-semibold px-5 py-2.5 rounded-xl text-sm hover:bg-emerald-100 transition-colors">발달가이드 보기</a>
+            <a href="index.html" class="border border-gray-200 text-gray-600 font-semibold px-5 py-2.5 rounded-xl text-sm hover:border-gray-300 transition-colors">홈으로</a>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <div id="footer-placeholder"></div>
+  <script src="layout.js"></script>
+  <script>
+    let selectedSpaces = [];
+    let selectedDate = null;
+    let selectedTime = null;
+
+    const spaceLabels = { playzone: '플레이존', speechzone: '스피치존', cafe: '패밀리카페' };
+    const soldOutSlots = ['10:00', '10:30', '14:00', '15:30', '17:00', '18:00'];
+
+    function toggleSpace(el, id) {
+      if (el.classList.contains('selected')) {
+        el.classList.remove('selected');
+        selectedSpaces = selectedSpaces.filter(s => s !== id);
+      } else {
+        el.classList.add('selected');
+        if (!selectedSpaces.includes(id)) selectedSpaces.push(id);
+      }
+      document.getElementById('space-error').classList.add('hidden');
+    }
+
+    function generateDates() {
+      const grid = document.getElementById('date-grid');
+      const days = ['일', '월', '화', '수', '목', '금', '토'];
+
+      // Headers
+      grid.innerHTML = days.map(d => `<div class="text-center text-xs font-bold text-gray-400 pb-1">${d}</div>`).join('');
+
+      const today = new Date();
+      // Fill empty cells for first week
+      const firstDay = today.getDay();
+      for (let i = 0; i < firstDay; i++) {
+        grid.innerHTML += `<div></div>`;
+      }
+
+      for (let i = 0; i < 14; i++) {
+        const d = new Date(today);
+        d.setDate(today.getDate() + i);
+        const isWeekend = d.getDay() === 0 || d.getDay() === 6;
+        const dateStr = d.toLocaleDateString('ko-KR', { month: 'long', day: 'numeric', weekday: 'short' });
+        const dateKey = d.toISOString().split('T')[0];
+        const day = d.getDate();
+
+        grid.innerHTML += `
+          <button
+            class="date-btn border border-gray-100 rounded-xl py-2.5 text-center text-sm font-semibold ${isWeekend ? 'text-rose-400' : 'text-gray-700'} bg-white hover:shadow-sm"
+            onclick="selectDate(this, '${dateKey}', '${dateStr}')"
+            data-date="${dateKey}"
+          >${day}</button>
+        `;
+      }
+    }
+
+    function selectDate(el, key, label) {
+      document.querySelectorAll('.date-btn').forEach(b => b.classList.remove('selected'));
+      el.classList.add('selected');
+      selectedDate = { key, label };
+      selectedTime = null;
+    }
+
+    function generateTimeSlots() {
+      const morning = ['10:00', '10:30', '11:00', '11:30'];
+      const afternoon = ['14:00', '14:30', '15:00', '15:30', '16:00', '16:30'];
+      const evening = ['17:00', '17:30', '18:00', '18:30'];
+
+      function renderSlots(times, containerId) {
+        const c = document.getElementById(containerId);
+        c.innerHTML = times.map(t => {
+          const sold = soldOutSlots.includes(t);
+          return `
+            <button
+              class="time-btn border border-gray-200 rounded-xl py-2.5 text-center text-sm font-semibold text-gray-700 bg-white"
+              onclick="selectTime(this, '${t}')"
+              ${sold ? 'disabled' : ''}
+            >
+              ${t}
+              ${sold ? '<br><span class="text-xs font-normal opacity-60">마감</span>' : ''}
+            </button>
+          `;
+        }).join('');
+      }
+
+      renderSlots(morning, 'morning-slots');
+      renderSlots(afternoon, 'afternoon-slots');
+      renderSlots(evening, 'evening-slots');
+    }
+
+    function selectTime(el, time) {
+      document.querySelectorAll('.time-btn').forEach(b => b.classList.remove('selected'));
+      el.classList.add('selected');
+      selectedTime = time;
+    }
+
+    function updateStepUI(current) {
+      for (let i = 1; i <= 4; i++) {
+        const circle = document.getElementById(`step-circle-${i}`);
+        const label = document.getElementById(`step-label-${i}`);
+        const line = document.getElementById(`step-line-${i}`);
+        if (i < current) {
+          circle.className = 'w-9 h-9 rounded-full bg-mint text-white flex items-center justify-center text-sm font-bold flex-shrink-0 transition-colors';
+          circle.innerHTML = `<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>`;
+          if (label) { label.className = 'text-sm font-semibold text-mint hidden sm:block'; }
+          if (line) line.className = 'flex-1 h-px bg-mint mx-3 transition-colors';
+        } else if (i === current) {
+          circle.className = 'w-9 h-9 rounded-full bg-mint text-white flex items-center justify-center text-sm font-bold flex-shrink-0 transition-colors';
+          circle.innerHTML = i;
+          if (label) { label.className = 'text-sm font-semibold text-mint hidden sm:block'; }
+        } else {
+          circle.className = 'w-9 h-9 rounded-full bg-gray-200 text-gray-400 flex items-center justify-center text-sm font-bold flex-shrink-0 transition-colors';
+          circle.innerHTML = i;
+          if (label) { label.className = 'text-sm font-semibold text-gray-400 hidden sm:block'; }
+          if (line && i > 1) document.getElementById(`step-line-${i-1}`).className = 'flex-1 h-px bg-gray-200 mx-3 transition-colors';
+        }
+      }
+    }
+
+    function goToStep(step) {
+      // Validation
+      if (step === 2 && selectedSpaces.length === 0) {
+        document.getElementById('space-error').classList.remove('hidden');
+        return;
+      }
+      if (step === 3 && !selectedDate) {
+        showToast('날짜를 선택해주세요.', 'error');
+        return;
+      }
+      if (step === 4 && !selectedTime) {
+        showToast('시간을 선택해주세요.', 'error');
+        return;
+      }
+
+      // Hide all steps
+      ['step-1', 'step-2', 'step-3', 'step-4'].forEach(id => {
+        const el = document.getElementById(id);
+        el.classList.add('hidden');
+        el.classList.remove('slide-enter');
+      });
+
+      const target = document.getElementById(`step-${step}`);
+      target.classList.remove('hidden');
+      setTimeout(() => target.classList.add('slide-enter'), 10);
+
+      updateStepUI(step);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+
+      if (step === 3) {
+        generateTimeSlots();
+        document.getElementById('selected-date-display').textContent = `선택한 날짜: ${selectedDate.label}`;
+      }
+
+      if (step === 4) {
+        document.getElementById('summary-space').textContent = selectedSpaces.map(s => spaceLabels[s]).join(', ');
+        document.getElementById('summary-date').textContent = selectedDate.label;
+        document.getElementById('summary-time').textContent = selectedTime;
+      }
+    }
+
+    function submitBooking() {
+      const name = document.getElementById('input-name').value.trim();
+      const phone = document.getElementById('input-phone').value.trim();
+      const agreed = document.getElementById('agree-privacy').checked;
+
+      if (!name) { showToast('이름을 입력해주세요.', 'error'); return; }
+      if (!phone) { showToast('휴대폰 번호를 입력해주세요.', 'error'); return; }
+      if (!agreed) { showToast('개인정보 수집에 동의해주세요.', 'error'); return; }
+
+      // Save to localStorage
+      const bookings = JSON.parse(localStorage.getItem('gbw_bookings') || '[]');
+      bookings.push({
+        id: Date.now().toString(),
+        spaces: selectedSpaces.map(s => spaceLabels[s]),
+        date: selectedDate.label,
+        time: selectedTime,
+        name: name,
+        phone: phone,
+        status: '예약완료',
+        createdAt: new Date().toISOString()
+      });
+      localStorage.setItem('gbw_bookings', JSON.stringify(bookings));
+
+      // Show done
+      document.getElementById('step-4').classList.add('hidden');
+      document.getElementById('step-indicator').classList.add('hidden');
+      const done = document.getElementById('step-done');
+      done.classList.remove('hidden');
+
+      const summary = document.getElementById('booking-summary-done');
+      summary.innerHTML = `
+        <div class="flex justify-between items-center py-2 border-b border-gray-100">
+          <span class="text-sm text-gray-500">공간</span>
+          <span class="text-sm font-semibold">${selectedSpaces.map(s => spaceLabels[s]).join(', ')}</span>
+        </div>
+        <div class="flex justify-between items-center py-2 border-b border-gray-100">
+          <span class="text-sm text-gray-500">날짜</span>
+          <span class="text-sm font-semibold">${selectedDate.label}</span>
+        </div>
+        <div class="flex justify-between items-center py-2 border-b border-gray-100">
+          <span class="text-sm text-gray-500">시간</span>
+          <span class="text-sm font-semibold">${selectedTime}</span>
+        </div>
+        <div class="flex justify-between items-center py-2">
+          <span class="text-sm text-gray-500">예약자</span>
+          <span class="text-sm font-semibold">${name}</span>
+        </div>
+      `;
+
+      showToast('예약이 완료되었습니다!');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      generateDates();
+    });
+  </script>
+</body>
+</html>

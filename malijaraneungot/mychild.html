@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>자녀관리 — 금박원해요</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css"/>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: { mint: { DEFAULT: '#1D9E75', light: '#E8F5F0', dark: '#178A63' } },
+          fontFamily: { sans: ['Pretendard', 'system-ui', 'sans-serif'] }
+        }
+      }
+    }
+  </script>
+  <style>
+    * { font-family: 'Pretendard', system-ui, sans-serif; }
+    .fade-in { opacity: 0; transform: translateY(20px); transition: opacity 0.5s ease, transform 0.5s ease; }
+    .fade-in.visible { opacity: 1; transform: translateY(0); }
+    input:focus, select:focus { outline: none; border-color: #1D9E75; box-shadow: 0 0 0 3px rgba(29,158,117,0.1); }
+    .gauge-bar { transition: width 0.8s cubic-bezier(0.34, 1.56, 0.64, 1); }
+  </style>
+</head>
+<body class="bg-gray-50 text-gray-900">
+  <div id="navbar-placeholder"></div>
+
+  <!-- Header -->
+  <section class="pt-32 pb-12 bg-white border-b border-gray-100">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6">
+      <span class="text-mint text-sm font-semibold tracking-wider">MY CHILD</span>
+      <h1 class="text-4xl sm:text-5xl font-bold text-gray-900 mt-3 mb-3 leading-tight">자녀 관리</h1>
+      <p class="text-gray-500 text-lg">자녀를 등록하고 성장 현황과 언어발달 단계를 확인하세요.</p>
+    </div>
+  </section>
+
+  <main class="py-12">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6">
+
+      <!-- Add Child Button -->
+      <div class="flex items-center justify-between mb-8">
+        <h2 class="text-xl font-bold text-gray-900" id="child-count-label">등록된 자녀</h2>
+        <button onclick="openAddModal()" class="bg-mint text-white font-bold px-5 py-2.5 rounded-xl hover:bg-mint-dark transition-colors text-sm shadow-md shadow-mint/20">
+          + 자녀 추가
+        </button>
+      </div>
+
+      <!-- Children List -->
+      <div id="children-list" class="grid sm:grid-cols-2 gap-6"></div>
+
+      <!-- Empty State -->
+      <div id="empty-state" class="hidden text-center py-20 bg-white rounded-3xl border border-gray-100">
+        <div class="text-6xl mb-4">👶</div>
+        <h3 class="text-xl font-bold text-gray-900 mb-2">아직 등록된 자녀가 없어요</h3>
+        <p class="text-gray-500 mb-6 text-sm">자녀를 등록하면 성장 상황과 언어발달 단계를 확인할 수 있어요.</p>
+        <button onclick="openAddModal()" class="bg-mint text-white font-bold px-7 py-3 rounded-xl hover:bg-mint-dark transition-colors text-sm shadow-md shadow-mint/20">첫 자녀 등록하기</button>
+      </div>
+    </div>
+  </main>
+
+  <!-- Add Child Modal -->
+  <div id="add-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4">
+    <div class="absolute inset-0 bg-black/50 backdrop-blur-sm" onclick="closeAddModal()"></div>
+    <div class="relative bg-white rounded-3xl shadow-2xl w-full max-w-md p-7 z-10 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-6">
+        <h2 class="text-xl font-bold text-gray-900">자녀 등록</h2>
+        <button onclick="closeAddModal()" class="p-2 text-gray-400 hover:text-gray-600 rounded-lg">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="space-y-4">
+        <div>
+          <label class="block text-sm font-semibold text-gray-700 mb-2">이름 (닉네임) <span class="text-red-400">*</span></label>
+          <input id="child-name" type="text" placeholder="예: 우리 아이, 민준이" class="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm transition-all"/>
+        </div>
+        <div>
+          <label class="block text-sm font-semibold text-gray-700 mb-2">성별 <span class="text-red-400">*</span></label>
+          <div class="grid grid-cols-2 gap-3">
+            <label class="flex items-center gap-3 border-2 border-gray-100 rounded-xl p-3 cursor-pointer has-[:checked]:border-mint has-[:checked]:bg-mint-light transition-colors">
+              <input type="radio" name="gender" value="M" class="accent-mint"/>
+              <span class="text-sm font-medium">👦 남아</span>
+            </label>
+            <label class="flex items-center gap-3 border-2 border-gray-100 rounded-xl p-3 cursor-pointer has-[:checked]:border-mint has-[:checked]:bg-mint-light transition-colors">
+              <input type="radio" name="gender" value="F" class="accent-mint"/>
+              <span class="text-sm font-medium">👧 여아</span>
+            </label>
+          </div>
+        </div>
+        <div>
+          <label class="block text-sm font-semibold text-gray-700 mb-2">생년월일 <span class="text-red-400">*</span></label>
+          <input id="child-birth" type="date" class="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm transition-all"/>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-sm font-semibold text-gray-700 mb-2">키 (cm)</label>
+            <input id="child-height" type="number" placeholder="예: 85" class="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm transition-all"/>
+          </div>
+          <div>
+            <label class="block text-sm font-semibold text-gray-700 mb-2">몸무게 (kg)</label>
+            <input id="child-weight" type="number" step="0.1" placeholder="예: 11.5" class="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm transition-all"/>
+          </div>
+        </div>
+      </div>
+      <div class="flex gap-3 mt-6">
+        <button onclick="closeAddModal()" class="flex-1 border border-gray-200 text-gray-600 font-semibold py-3 rounded-xl hover:border-gray-300 transition-colors text-sm">취소</button>
+        <button onclick="addChild()" class="flex-1 bg-mint text-white font-bold py-3 rounded-xl hover:bg-mint-dark transition-colors text-sm shadow-md shadow-mint/20">등록하기</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="footer-placeholder"></div>
+  <script src="layout.js"></script>
+  <script>
+    const STORAGE_KEY = 'gbw_children';
+
+    // Simplified Korean growth data: [P3, P15, P25, P50, P75, P85, P97] by age in months
+    const GROWTH_DATA = {
+      height: {
+        M: {
+          0:  [46.3,47.9,49.0,50.5,51.8,53.0,54.9],
+          3:  [57.6,59.3,60.7,62.0,63.4,64.6,66.4],
+          6:  [63.6,65.4,66.9,68.0,69.7,70.9,72.5],
+          9:  [68.2,70.0,71.3,72.8,74.3,75.7,77.4],
+          12: [72.1,73.9,75.2,76.8,78.4,79.9,81.6],
+          18: [78.8,80.7,82.1,83.7,85.4,87.0,89.0],
+          24: [83.7,85.7,87.4,89.2,91.2,93.0,95.0],
+          36: [90.0,92.5,94.8,97.0,99.4,101.5,104.0],
+          48: [96.4,99.5,102.2,105.0,107.8,110.4,113.5],
+          60: [103.0,106.0,108.9,111.5,114.3,117.3,120.5],
+          72: [109.5,112.5,115.2,118.0,121.0,124.0,127.0]
+        },
+        F: {
+          0:  [45.5,47.1,48.2,49.5,51.0,52.2,54.0],
+          3:  [56.1,57.8,59.1,60.2,61.8,63.0,64.5],
+          6:  [61.7,63.4,64.8,66.0,67.6,68.9,70.5],
+          9:  [66.1,67.9,69.3,70.5,72.2,73.6,75.2],
+          12: [69.9,71.7,73.1,74.7,76.4,77.9,79.7],
+          18: [76.9,78.7,80.2,82.0,83.7,85.4,87.4],
+          24: [82.5,84.5,86.2,88.0,90.0,91.8,94.0],
+          36: [89.0,91.4,93.6,96.0,98.4,100.7,103.5],
+          48: [95.5,98.5,101.1,104.0,107.0,109.4,112.5],
+          60: [101.9,104.9,107.7,110.5,113.5,116.3,119.5],
+          72: [108.4,111.2,114.0,117.0,120.0,123.0,126.0]
+        }
+      },
+      weight: {
+        M: {
+          0:  [2.5,2.9,3.0,3.3,3.6,3.8,4.3],
+          3:  [4.6,5.1,5.5,6.0,6.6,7.0,7.6],
+          6:  [6.2,6.7,7.2,7.9,8.6,9.2,10.0],
+          9:  [7.3,7.9,8.5,9.2,10.1,10.8,11.8],
+          12: [8.3,9.0,9.5,10.2,11.0,11.8,12.9],
+          18: [9.3,10.0,10.7,11.5,12.5,13.3,14.6],
+          24: [10.1,10.9,11.7,12.7,13.7,14.7,16.1],
+          36: [11.7,12.7,13.6,14.5,15.8,16.8,18.4],
+          48: [13.3,14.5,15.6,16.7,18.0,19.4,21.5],
+          60: [14.7,16.2,17.5,19.0,20.8,22.3,24.9],
+          72: [16.2,17.9,19.7,21.5,23.7,25.5,28.5]
+        },
+        F: {
+          0:  [2.4,2.7,2.9,3.2,3.5,3.7,4.2],
+          3:  [4.2,4.7,5.0,5.4,6.0,6.4,7.2],
+          6:  [5.7,6.2,6.7,7.3,8.0,8.7,9.7],
+          9:  [6.7,7.2,7.8,8.5,9.3,10.0,11.0],
+          12: [7.6,8.2,8.8,9.5,10.3,11.1,12.3],
+          18: [8.6,9.3,10.0,10.8,11.6,12.5,13.8],
+          24: [9.5,10.3,11.0,12.0,13.0,14.0,15.5],
+          36: [11.2,12.2,13.1,14.0,15.1,16.3,18.0],
+          48: [12.7,13.9,15.0,16.3,17.6,19.0,21.2],
+          60: [14.2,15.7,17.0,18.5,20.3,21.9,24.5],
+          72: [15.7,17.2,19.0,21.0,23.2,25.0,28.0]
+        }
+      }
+    };
+
+    function getChildren() {
+      return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+    }
+
+    function saveChildren(children) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(children));
+    }
+
+    function getAgeMonths(birthdate) {
+      const birth = new Date(birthdate);
+      const now = new Date();
+      return Math.floor((now - birth) / (1000 * 60 * 60 * 24 * 30.44));
+    }
+
+    function getAgeText(months) {
+      if (months < 12) return `${months}개월`;
+      const y = Math.floor(months / 12);
+      const m = months % 12;
+      return m > 0 ? `${y}세 ${m}개월` : `${y}세`;
+    }
+
+    function interpolateGrowth(data, ageMth) {
+      const ages = Object.keys(data).map(Number).sort((a, b) => a - b);
+      if (ageMth <= ages[0]) return data[ages[0]];
+      if (ageMth >= ages[ages.length - 1]) return data[ages[ages.length - 1]];
+      for (let i = 0; i < ages.length - 1; i++) {
+        if (ageMth >= ages[i] && ageMth <= ages[i + 1]) {
+          const t = (ageMth - ages[i]) / (ages[i + 1] - ages[i]);
+          return data[ages[i]].map((v, j) => v + t * (data[ages[i + 1]][j] - v));
+        }
+      }
+      return data[ages[ages.length - 1]];
+    }
+
+    function getPercentile(value, percentiles) {
+      // percentiles: [P3, P15, P25, P50, P75, P85, P97]
+      const levels = [3, 15, 25, 50, 75, 85, 97];
+      if (value <= percentiles[0]) return 3;
+      if (value >= percentiles[6]) return 97;
+      for (let i = 0; i < 6; i++) {
+        if (value >= percentiles[i] && value <= percentiles[i + 1]) {
+          const t = (value - percentiles[i]) / (percentiles[i + 1] - percentiles[i]);
+          return Math.round(levels[i] + t * (levels[i + 1] - levels[i]));
+        }
+      }
+      return 50;
+    }
+
+    function getHeightComment(p) {
+      if (p <= 10) return { text: '또래보다 작은 편이에요. 성장 추이를 지켜봐요.', color: 'text-rose-500' };
+      if (p <= 25) return { text: '또래보다 약간 작은 편이에요.', color: 'text-amber-500' };
+      if (p <= 75) return { text: '또래 평균 수준이에요! 잘 크고 있어요.', color: 'text-mint' };
+      if (p <= 90) return { text: '또래보다 약간 큰 편이에요!', color: 'text-sky-500' };
+      return { text: '또래보다 큰 편이에요!', color: 'text-purple-500' };
+    }
+
+    function getWeightComment(p) {
+      if (p <= 10) return { text: '또래보다 가벼운 편이에요. 영양을 잘 챙겨주세요.', color: 'text-rose-500' };
+      if (p <= 25) return { text: '또래보다 약간 가벼운 편이에요.', color: 'text-amber-500' };
+      if (p <= 75) return { text: '또래 평균 체중이에요! 건강하게 크고 있어요.', color: 'text-mint' };
+      if (p <= 90) return { text: '또래보다 약간 무거운 편이에요.', color: 'text-sky-500' };
+      return { text: '또래보다 체중이 많이 나가는 편이에요.', color: 'text-purple-500' };
+    }
+
+    function getLangStage(months) {
+      if (months < 12) return { stage: '옹알이 · 첫 낱말 준비기', desc: '소리에 반응하고, 옹알이로 의사소통을 시작해요. 12개월 즈음 첫 낱말이 나와요.', link: 'guide.html', color: 'bg-emerald-50 border-emerald-100 text-emerald-700' };
+      if (months < 24) return { stage: '낱말 폭발기 (1~2세)', desc: '어휘가 폭발적으로 늘어나요. 18개월에 20개 이상, 24개월에 50개 이상 낱말을 써요.', link: 'guide.html', color: 'bg-sky-50 border-sky-100 text-sky-700' };
+      if (months < 36) return { stage: '언어폭발기 (2~3세)', desc: '두/세 낱말 조합이 활발해지고 문장이 길어져요. "왜?"라고 많이 물어봐요.', link: 'guide.html', color: 'bg-violet-50 border-violet-100 text-violet-700' };
+      if (months < 60) return { stage: '언어발달기 (3~5세)', desc: '문법이 정교해지고 복잡한 문장을 사용해요. 과거·현재 시제를 구분하고 이야기를 구성해요.', link: 'guide.html', color: 'bg-amber-50 border-amber-100 text-amber-700' };
+      return { stage: '학령전기 이상 (5세+)', desc: '읽기·쓰기 준비가 되고 사회적 언어가 발달해요. 친구들과 규칙이 있는 대화가 가능해요.', link: 'guide.html', color: 'bg-rose-50 border-rose-100 text-rose-700' };
+    }
+
+    function renderChildren() {
+      const children = getChildren();
+      const list = document.getElementById('children-list');
+      const empty = document.getElementById('empty-state');
+      const label = document.getElementById('child-count-label');
+
+      label.textContent = `등록된 자녀 ${children.length}명`;
+
+      if (children.length === 0) {
+        list.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+
+      list.innerHTML = children.map(child => {
+        const ageMths = getAgeMonths(child.birthdate);
+        const ageText = getAgeText(ageMths);
+        const gender = child.gender;
+        const langStage = getLangStage(ageMths);
+
+        let heightHtml = '';
+        let weightHtml = '';
+
+        if (child.height && GROWTH_DATA.height[gender]) {
+          const hPercentiles = interpolateGrowth(GROWTH_DATA.height[gender], ageMths);
+          const hP = getPercentile(child.height, hPercentiles);
+          const hComment = getHeightComment(hP);
+          heightHtml = `
+            <div class="mb-3">
+              <div class="flex justify-between items-center mb-1">
+                <span class="text-xs font-semibold text-gray-600">키 ${child.height}cm</span>
+                <span class="text-xs font-bold ${hComment.color}">또래 상위 ${100 - hP}%</span>
+              </div>
+              <div class="h-2 bg-gray-100 rounded-full overflow-hidden">
+                <div class="h-full bg-mint rounded-full gauge-bar" style="width: ${hP}%"></div>
+              </div>
+              <p class="text-xs ${hComment.color} mt-1">${hComment.text}</p>
+            </div>`;
+        }
+
+        if (child.weight && GROWTH_DATA.weight[gender]) {
+          const wPercentiles = interpolateGrowth(GROWTH_DATA.weight[gender], ageMths);
+          const wP = getPercentile(child.weight, wPercentiles);
+          const wComment = getWeightComment(wP);
+          weightHtml = `
+            <div class="mb-4">
+              <div class="flex justify-between items-center mb-1">
+                <span class="text-xs font-semibold text-gray-600">몸무게 ${child.weight}kg</span>
+                <span class="text-xs font-bold ${wComment.color}">또래 상위 ${100 - wP}%</span>
+              </div>
+              <div class="h-2 bg-gray-100 rounded-full overflow-hidden">
+                <div class="h-full bg-sky-400 rounded-full gauge-bar" style="width: ${wP}%"></div>
+              </div>
+              <p class="text-xs ${wComment.color} mt-1">${wComment.text}</p>
+            </div>`;
+        }
+
+        return `
+        <div class="bg-white rounded-3xl shadow-sm border border-gray-100 overflow-hidden">
+          <div class="bg-gradient-to-r from-mint-light to-emerald-50 px-6 py-5 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+              <div class="w-12 h-12 bg-mint rounded-2xl flex items-center justify-center text-2xl shadow-sm">
+                ${gender === 'M' ? '👦' : '👧'}
+              </div>
+              <div>
+                <h3 class="font-bold text-gray-900 text-lg">${child.name}</h3>
+                <p class="text-sm text-gray-500">${ageText} · ${gender === 'M' ? '남아' : '여아'}</p>
+              </div>
+            </div>
+            <button onclick="deleteChild('${child.id}')" class="p-2 text-gray-400 hover:text-red-400 transition-colors rounded-lg" title="삭제">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+            </button>
+          </div>
+          <div class="p-6">
+            ${heightHtml || weightHtml ? `
+            <div class="mb-5">
+              <h4 class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-4">성장 비교</h4>
+              ${heightHtml}
+              ${weightHtml}
+              <p class="text-xs text-gray-400">※ 한국 영유아 표준 성장 데이터 기반 참고값입니다.</p>
+            </div>` : `<div class="mb-5 bg-gray-50 rounded-xl p-4 text-center text-sm text-gray-400">키와 몸무게를 입력하면 또래 비교를 볼 수 있어요.</div>`}
+            <div class="border border-gray-100 rounded-2xl p-4 ${langStage.color}">
+              <h4 class="text-xs font-bold uppercase tracking-wider mb-1.5 opacity-70">언어발달 단계</h4>
+              <p class="font-bold text-sm mb-1">${langStage.stage}</p>
+              <p class="text-xs leading-relaxed opacity-80">${langStage.desc}</p>
+              <a href="${langStage.link}" class="inline-block mt-3 text-xs font-semibold underline opacity-70 hover:opacity-100">발달가이드 자세히 보기 →</a>
+            </div>
+          </div>
+        </div>`;
+      }).join('');
+
+      // Trigger gauge animation
+      setTimeout(() => {
+        document.querySelectorAll('.gauge-bar').forEach(el => {
+          const w = el.style.width;
+          el.style.width = '0%';
+          setTimeout(() => { el.style.width = w; }, 50);
+        });
+      }, 100);
+    }
+
+    function openAddModal() {
+      document.getElementById('add-modal').classList.remove('hidden');
+      document.querySelector('input[name="gender"][value="M"]').checked = true;
+    }
+
+    function closeAddModal() {
+      document.getElementById('add-modal').classList.add('hidden');
+      document.getElementById('child-name').value = '';
+      document.getElementById('child-birth').value = '';
+      document.getElementById('child-height').value = '';
+      document.getElementById('child-weight').value = '';
+    }
+
+    function addChild() {
+      const name = document.getElementById('child-name').value.trim();
+      const birthdate = document.getElementById('child-birth').value;
+      const genderEl = document.querySelector('input[name="gender"]:checked');
+      const height = parseFloat(document.getElementById('child-height').value) || null;
+      const weight = parseFloat(document.getElementById('child-weight').value) || null;
+
+      if (!name) { showToast('이름을 입력해주세요.', 'error'); return; }
+      if (!birthdate) { showToast('생년월일을 입력해주세요.', 'error'); return; }
+      if (!genderEl) { showToast('성별을 선택해주세요.', 'error'); return; }
+      if (new Date(birthdate) > new Date()) { showToast('생년월일을 확인해주세요.', 'error'); return; }
+
+      const children = getChildren();
+      children.push({
+        id: Date.now().toString(),
+        name, birthdate,
+        gender: genderEl.value,
+        height, weight,
+        createdAt: new Date().toISOString()
+      });
+      saveChildren(children);
+      closeAddModal();
+      renderChildren();
+      showToast(`${name} 등록 완료!`);
+    }
+
+    function deleteChild(id) {
+      if (!confirm('자녀 정보를 삭제할까요?')) return;
+      const children = getChildren().filter(c => c.id !== id);
+      saveChildren(children);
+      renderChildren();
+      showToast('삭제되었습니다.');
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      renderChildren();
+    });
+  </script>
+</body>
+</html>

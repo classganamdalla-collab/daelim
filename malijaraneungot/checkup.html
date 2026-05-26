@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>발달 자가진단 — 금박원해요</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css"/>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: { mint: { DEFAULT: '#1D9E75', light: '#E8F5F0', dark: '#178A63' } },
+          fontFamily: { sans: ['Pretendard', 'system-ui', 'sans-serif'] }
+        }
+      }
+    }
+  </script>
+  <style>
+    * { font-family: 'Pretendard', system-ui, sans-serif; }
+    .slide-enter { animation: slideIn 0.35s ease; }
+    @keyframes slideIn { from { opacity: 0; transform: translateX(30px); } to { opacity: 1; transform: translateX(0); } }
+    .age-card { transition: all 0.2s ease; cursor: pointer; }
+    .age-card:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(29,158,117,0.12); }
+    .age-card.selected { border-color: #1D9E75; background: #E8F5F0; }
+    .ans-btn { transition: all 0.15s ease; cursor: pointer; }
+    .ans-btn:hover { border-color: #1D9E75; }
+    .ans-btn.yes { background: #1D9E75; color: white; border-color: #1D9E75; }
+    .ans-btn.no { background: #FEF2F2; color: #EF4444; border-color: #FCA5A5; }
+    .progress-fill { transition: width 0.4s cubic-bezier(0.34, 1.56, 0.64, 1); }
+  </style>
+</head>
+<body class="bg-gray-50 text-gray-900">
+  <div id="navbar-placeholder"></div>
+
+  <main class="pt-24 pb-20">
+    <div class="max-w-2xl mx-auto px-4 sm:px-6">
+
+      <!-- Step: Age Select -->
+      <div id="step-age">
+        <div class="text-center mb-12 pt-8">
+          <span class="inline-flex items-center gap-2 text-mint text-xs font-bold tracking-widest uppercase mb-4 bg-mint-light px-3 py-1.5 rounded-full">
+            <span class="w-1.5 h-1.5 bg-mint rounded-full"></span>
+            DEVELOPMENT CHECKUP
+          </span>
+          <h1 class="text-3xl sm:text-4xl font-bold text-gray-900 mb-4">발달 자가진단 테스트</h1>
+          <p class="text-gray-500 leading-relaxed">아이의 연령대를 선택하면 맞춤 질문을 드릴게요.<br>전문가의 진단이 아닌 <strong class="text-gray-700">참고용 체크리스트</strong>입니다.</p>
+        </div>
+        <div class="grid sm:grid-cols-2 gap-4">
+          <div class="age-card bg-white border-2 border-gray-100 rounded-2xl p-6 shadow-sm" onclick="selectAge('age0', this)">
+            <div class="text-3xl mb-3">🍼</div>
+            <div class="text-xs text-gray-400 font-semibold mb-1">영아기</div>
+            <h3 class="font-bold text-gray-900 text-lg">0~12개월</h3>
+            <p class="text-sm text-gray-500 mt-1">옹알이·첫 낱말 시기</p>
+          </div>
+          <div class="age-card bg-white border-2 border-gray-100 rounded-2xl p-6 shadow-sm" onclick="selectAge('age1', this)">
+            <div class="text-3xl mb-3">👣</div>
+            <div class="text-xs text-gray-400 font-semibold mb-1">걸음마기</div>
+            <h3 class="font-bold text-gray-900 text-lg">1~2세</h3>
+            <p class="text-sm text-gray-500 mt-1">낱말 폭발기</p>
+          </div>
+          <div class="age-card bg-white border-2 border-gray-100 rounded-2xl p-6 shadow-sm" onclick="selectAge('age2', this)">
+            <div class="text-3xl mb-3">🗣️</div>
+            <div class="text-xs text-gray-400 font-semibold mb-1">언어폭발기</div>
+            <h3 class="font-bold text-gray-900 text-lg">2~3세</h3>
+            <p class="text-sm text-gray-500 mt-1">문장 형성 시기</p>
+          </div>
+          <div class="age-card bg-white border-2 border-gray-100 rounded-2xl p-6 shadow-sm" onclick="selectAge('age3', this)">
+            <div class="text-3xl mb-3">📖</div>
+            <div class="text-xs text-gray-400 font-semibold mb-1">언어발달기</div>
+            <h3 class="font-bold text-gray-900 text-lg">3~5세</h3>
+            <p class="text-sm text-gray-500 mt-1">문장·이야기 발달</p>
+          </div>
+          <div class="age-card bg-white border-2 border-gray-100 rounded-2xl p-6 shadow-sm sm:col-span-2" onclick="selectAge('age5', this)">
+            <div class="flex items-center gap-4">
+              <div class="text-3xl">🎒</div>
+              <div>
+                <div class="text-xs text-gray-400 font-semibold mb-0.5">학령전기+</div>
+                <h3 class="font-bold text-gray-900 text-lg">5세 이상</h3>
+                <p class="text-sm text-gray-500">읽기·사회적 언어 발달</p>
+              </div>
+            </div>
+          </div>
+        </div>
+        <p class="text-center text-xs text-gray-400 mt-6">연령대를 선택하면 바로 시작합니다.</p>
+      </div>
+
+      <!-- Step: Questions -->
+      <div id="step-questions" class="hidden">
+        <!-- Progress -->
+        <div class="mb-8 pt-4">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-xs font-bold text-gray-400 uppercase tracking-wider" id="q-age-label"></span>
+            <span class="text-xs text-gray-400" id="q-progress-label"></span>
+          </div>
+          <div class="h-2 bg-gray-100 rounded-full overflow-hidden">
+            <div id="q-progress-bar" class="h-full bg-mint rounded-full progress-fill" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <!-- Question Card -->
+        <div id="question-card" class="bg-white rounded-3xl shadow-sm border border-gray-100 p-8 slide-enter">
+          <div class="text-center mb-8">
+            <div class="w-14 h-14 bg-mint-light rounded-2xl flex items-center justify-center mx-auto mb-5">
+              <svg class="w-7 h-7 text-mint" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            </div>
+            <p class="text-xs text-gray-400 font-semibold mb-3" id="q-number"></p>
+            <h2 class="text-xl sm:text-2xl font-bold text-gray-900 leading-snug" id="q-text"></h2>
+          </div>
+          <div class="grid grid-cols-2 gap-4">
+            <button class="ans-btn border-2 border-gray-200 rounded-2xl py-5 text-center font-bold text-gray-600" onclick="answer(true)">
+              <div class="text-3xl mb-2">✅</div>
+              <div class="text-sm">네, 해요</div>
+            </button>
+            <button class="ans-btn border-2 border-gray-200 rounded-2xl py-5 text-center font-bold text-gray-600" onclick="answer(false)">
+              <div class="text-3xl mb-2">❌</div>
+              <div class="text-sm">아직 안 해요</div>
+            </button>
+          </div>
+        </div>
+        <p class="text-center text-xs text-gray-400 mt-4">솔직하게 답변할수록 더 도움이 돼요.</p>
+      </div>
+
+      <!-- Step: Result -->
+      <div id="step-result" class="hidden">
+        <div id="result-card" class="slide-enter"></div>
+        <div class="mt-6 bg-white rounded-2xl border border-gray-100 shadow-sm p-5">
+          <div class="flex items-start gap-3">
+            <svg class="w-5 h-5 text-amber-400 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            <p class="text-xs text-gray-500 leading-relaxed">이 결과는 일반적인 발달 정보를 참고하는 <strong class="text-gray-700">비의학적 체크리스트</strong>입니다. 개별 아동의 발달은 차이가 있을 수 있으므로, 정확한 평가는 반드시 전문 언어재활사와 상담하세요.</p>
+          </div>
+        </div>
+        <div class="mt-4 flex gap-3 justify-center">
+          <button onclick="restart()" class="border border-gray-200 text-gray-600 font-semibold px-6 py-3 rounded-xl hover:border-gray-300 transition-colors text-sm">다시 하기</button>
+          <a href="guide.html" class="bg-mint-light text-mint font-semibold px-6 py-3 rounded-xl hover:bg-emerald-100 transition-colors text-sm">발달가이드 보기</a>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <div id="footer-placeholder"></div>
+  <script src="layout.js"></script>
+  <script>
+    const QUESTIONS = {
+      age0: {
+        label: '0~12개월 · 영아기',
+        items: [
+          '큰 소리에 놀라거나 소리 나는 쪽으로 눈을 돌리나요?',
+          '다양한 소리로 옹알이를 하나요? (바바바, 마마마 등)',
+          '눈 맞춤이 잘 되고, 미소를 주고받을 수 있나요?',
+          '이름을 부르면 돌아보나요? (9개월 이후)',
+          '손가락으로 원하는 것이나 흥미로운 것을 가리키나요?',
+          '"엄마", "아빠" 같은 첫 낱말이 나왔나요?'
+        ]
+      },
+      age1: {
+        label: '1~2세 · 걸음마기',
+        items: [
+          '낱말을 20개 이상 말할 수 있나요? (18개월 기준)',
+          '"엄마 줘", "물 더" 같이 두 단어를 연결해서 말하나요?',
+          '"이리 와", "앉아" 같은 간단한 지시를 따르나요?',
+          '신체 부위를 3~4곳 이상 가리킬 수 있나요?',
+          '이름을 부르면 잘 반응하나요?',
+          '낯선 사람도 아이 말의 일부를 이해할 수 있나요?'
+        ]
+      },
+      age2: {
+        label: '2~3세 · 언어폭발기',
+        items: [
+          '"아빠 공 줘"처럼 세 단어 이상으로 말하나요?',
+          '자신의 이름을 말할 수 있나요?',
+          '"왜?"라고 질문하나요?',
+          '낯선 어른도 아이 말의 70% 이상 이해할 수 있나요?',
+          '또래와 함께 놀 때 말로 소통하려 하나요?',
+          '이전에 하던 말이나 행동을 갑자기 잃어버린 적이 없나요?'
+        ]
+      },
+      age3: {
+        label: '3~5세 · 언어발달기',
+        items: [
+          '"어제 공원 갔어"처럼 과거에 있었던 일을 이야기할 수 있나요?',
+          '"왜?", "어떻게?" 등 다양한 질문을 하나요?',
+          '낯선 어른이 아이 말을 거의 다 이해할 수 있나요?',
+          '친구들과 주고받는 대화가 잘 되나요?',
+          '이야기 책을 읽어주면 내용을 이해하고 질문에 답하나요?',
+          '말을 심하게 더듬거나 막히지 않나요?'
+        ]
+      },
+      age5: {
+        label: '5세 이상 · 학령전기+',
+        items: [
+          '6개 이상의 문장을 연결해 이야기를 할 수 있나요?',
+          '친구들과 차례를 지키며 대화할 수 있나요?',
+          '이야기의 처음·중간·끝 순서를 이해하고 설명할 수 있나요?',
+          '비슷한 단어의 차이를 이해하나요? (예: 행복하다 vs 기쁘다)',
+          '선생님이나 어른의 말씀을 잘 이해하고 따를 수 있나요?'
+        ]
+      }
+    };
+
+    let selectedAgeKey = null;
+    let currentQ = 0;
+    let answers = [];
+
+    function selectAge(key, el) {
+      selectedAgeKey = key;
+      currentQ = 0;
+      answers = [];
+      startQuestions();
+    }
+
+    function startQuestions() {
+      document.getElementById('step-age').classList.add('hidden');
+      document.getElementById('step-result').classList.add('hidden');
+      document.getElementById('step-questions').classList.remove('hidden');
+
+      const q = QUESTIONS[selectedAgeKey];
+      document.getElementById('q-age-label').textContent = q.label;
+      showQuestion();
+    }
+
+    function showQuestion() {
+      const q = QUESTIONS[selectedAgeKey];
+      const total = q.items.length;
+      const current = currentQ;
+
+      document.getElementById('q-number').textContent = `질문 ${current + 1} / ${total}`;
+      document.getElementById('q-text').textContent = q.items[current];
+      document.getElementById('q-progress-label').textContent = `${current + 1} / ${total}`;
+
+      const pct = (current / total) * 100;
+      document.getElementById('q-progress-bar').style.width = pct + '%';
+
+      const card = document.getElementById('question-card');
+      card.classList.remove('slide-enter');
+      void card.offsetWidth;
+      card.classList.add('slide-enter');
+
+      // Reset buttons
+      document.querySelectorAll('.ans-btn').forEach(b => {
+        b.classList.remove('yes', 'no');
+      });
+    }
+
+    function answer(isYes) {
+      answers.push(isYes);
+
+      const btnYes = document.querySelectorAll('.ans-btn')[0];
+      const btnNo = document.querySelectorAll('.ans-btn')[1];
+      if (isYes) { btnYes.classList.add('yes'); btnNo.classList.remove('no'); }
+      else { btnNo.classList.add('no'); btnYes.classList.remove('yes'); }
+
+      setTimeout(() => {
+        currentQ++;
+        const total = QUESTIONS[selectedAgeKey].items.length;
+        if (currentQ >= total) {
+          showResult();
+        } else {
+          showQuestion();
+        }
+      }, 350);
+    }
+
+    function showResult() {
+      const total = answers.length;
+      const yesCount = answers.filter(Boolean).length;
+      const pct = yesCount / total;
+
+      document.getElementById('step-questions').classList.add('hidden');
+      document.getElementById('step-result').classList.remove('hidden');
+      document.getElementById('q-progress-bar').style.width = '100%';
+
+      let resultHtml = '';
+
+      if (pct >= 0.85) {
+        resultHtml = `
+          <div class="bg-white rounded-3xl shadow-sm border border-gray-100 p-8 text-center">
+            <div class="w-20 h-20 bg-mint-light rounded-full flex items-center justify-center mx-auto mb-5">
+              <svg class="w-10 h-10 text-mint" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            </div>
+            <div class="text-mint text-sm font-bold tracking-wider mb-2">또래에 맞게 잘 발달 중</div>
+            <h2 class="text-2xl font-bold text-gray-900 mb-4">잘 크고 있어요! 😊</h2>
+            <p class="text-gray-500 text-sm leading-relaxed mb-6">대부분의 발달 이정표를 충족하고 있어요.<br>지금처럼 아이와 충분히 상호작용하고, 즐거운 언어 환경을 유지해 주세요.</p>
+            <div class="bg-mint-light rounded-2xl p-5 text-left mb-6">
+              <p class="text-sm text-gray-700 font-semibold mb-2">✨ 발달을 더 풍부하게 하려면</p>
+              <ul class="text-xs text-gray-600 space-y-1.5">
+                <li>• 매일 15분 이상 그림책 읽어주기</li>
+                <li>• 아이의 말에 반응하고 확장해서 말해주기</li>
+                <li>• 또래와 충분히 어울릴 수 있는 환경 만들기</li>
+              </ul>
+            </div>
+            <div class="flex gap-2 text-center">
+              <span class="flex-1 bg-mint-light text-mint text-xs font-bold px-3 py-2 rounded-xl">${yesCount}개 충족</span>
+              <span class="flex-1 bg-gray-100 text-gray-500 text-xs font-bold px-3 py-2 rounded-xl">${total - yesCount}개 확인 필요</span>
+            </div>
+          </div>`;
+      } else if (pct >= 0.6) {
+        resultHtml = `
+          <div class="bg-white rounded-3xl shadow-sm border border-gray-100 p-8 text-center">
+            <div class="w-20 h-20 bg-amber-50 rounded-full flex items-center justify-center mx-auto mb-5">
+              <svg class="w-10 h-10 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+            </div>
+            <div class="text-amber-500 text-sm font-bold tracking-wider mb-2">일부 항목 확인 필요</div>
+            <h2 class="text-2xl font-bold text-gray-900 mb-4">전문가와 상담해보세요 🌱</h2>
+            <p class="text-gray-500 text-sm leading-relaxed mb-6">대부분은 잘 하고 있지만, 일부 항목에서 좀 더 지원이 필요할 수 있어요.<br>불안해하지 마세요 — 전문가와 상담하면 훨씬 도움이 돼요.</p>
+            <div class="bg-amber-50 rounded-2xl p-5 text-left mb-6 border border-amber-100">
+              <p class="text-sm text-amber-700 font-semibold mb-2">💡 이렇게 해보세요</p>
+              <ul class="text-xs text-amber-700 space-y-1.5">
+                <li>• 전문 언어재활사와 1회 무료 상담을 받아보세요</li>
+                <li>• 발달가이드의 해당 연령 팁을 함께 실천해보세요</li>
+                <li>• 걱정되는 항목을 체크해 상담 시 이야기해 주세요</li>
+              </ul>
+            </div>
+            <div class="flex gap-2 text-center mb-6">
+              <span class="flex-1 bg-mint-light text-mint text-xs font-bold px-3 py-2 rounded-xl">${yesCount}개 충족</span>
+              <span class="flex-1 bg-amber-50 text-amber-500 text-xs font-bold px-3 py-2 rounded-xl">${total - yesCount}개 확인 필요</span>
+            </div>
+            <a href="booking.html" class="block bg-mint text-white font-bold px-6 py-3.5 rounded-xl hover:bg-mint-dark transition-colors text-sm shadow-md shadow-mint/20">무료 상담 예약하기 →</a>
+          </div>`;
+      } else {
+        resultHtml = `
+          <div class="bg-white rounded-3xl shadow-sm border border-gray-100 p-8 text-center">
+            <div class="w-20 h-20 bg-rose-50 rounded-full flex items-center justify-center mx-auto mb-5">
+              <svg class="w-10 h-10 text-rose-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg>
+            </div>
+            <div class="text-rose-500 text-sm font-bold tracking-wider mb-2">전문가 상담 권장</div>
+            <h2 class="text-2xl font-bold text-gray-900 mb-4">전문가 상담을 받아보세요 💙</h2>
+            <p class="text-gray-500 text-sm leading-relaxed mb-6">여러 항목에서 추가 지원이 필요할 수 있어요.<br>걱정되실 수 있지만, 빠를수록 효과가 좋아요. 혼자 고민하지 마세요!</p>
+            <div class="bg-rose-50 rounded-2xl p-5 text-left mb-6 border border-rose-100">
+              <p class="text-sm text-rose-700 font-semibold mb-2">🌟 꼭 기억하세요</p>
+              <ul class="text-xs text-rose-700 space-y-1.5">
+                <li>• 조기 개입일수록 발달 효과가 더 커요</li>
+                <li>• 언어치료는 전혀 부끄러운 일이 아니에요</li>
+                <li>• 첫 상담은 무료 — 부담 없이 오세요</li>
+              </ul>
+            </div>
+            <div class="flex gap-2 text-center mb-6">
+              <span class="flex-1 bg-mint-light text-mint text-xs font-bold px-3 py-2 rounded-xl">${yesCount}개 충족</span>
+              <span class="flex-1 bg-rose-50 text-rose-500 text-xs font-bold px-3 py-2 rounded-xl">${total - yesCount}개 확인 필요</span>
+            </div>
+            <a href="booking.html" class="block bg-mint text-white font-bold px-6 py-3.5 rounded-xl hover:bg-mint-dark transition-colors text-sm shadow-md shadow-mint/20 mb-3">무료 상담 예약하기 →</a>
+            <p class="text-xs text-gray-400">📞 ${typeof SITE_PHONE !== 'undefined' ? SITE_PHONE : '02-1234-5678'} 전화 상담도 가능해요</p>
+          </div>`;
+      }
+
+      document.getElementById('result-card').innerHTML = resultHtml;
+      document.getElementById('result-card').classList.remove('slide-enter');
+      void document.getElementById('result-card').offsetWidth;
+      document.getElementById('result-card').classList.add('slide-enter');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function restart() {
+      selectedAgeKey = null;
+      currentQ = 0;
+      answers = [];
+      document.getElementById('step-result').classList.add('hidden');
+      document.getElementById('step-questions').classList.add('hidden');
+      document.getElementById('step-age').classList.remove('hidden');
+      document.querySelectorAll('.age-card').forEach(c => c.classList.remove('selected'));
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>금박원해요 — 언어발달 복합센터</title>
+  <meta name="description" content="언어재활치료와 키즈카페, 카페가 하나로. 아이의 말이 자라는 복합문화공간."/>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net"/>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css"/>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            mint: { DEFAULT: '#1D9E75', light: '#E8F5F0', dark: '#178A63' }
+          },
+          fontFamily: { sans: ['Pretendard', 'system-ui', 'sans-serif'] }
+        }
+      }
+    }
+  </script>
+  <style>
+    * { font-family: 'Pretendard', system-ui, sans-serif; }
+    .fade-in { opacity: 0; transform: translateY(24px); transition: opacity 0.65s ease, transform 0.65s ease; }
+    .fade-in.visible { opacity: 1; transform: translateY(0); }
+    .delay-1 { transition-delay: 0.1s; }
+    .delay-2 { transition-delay: 0.2s; }
+    .delay-3 { transition-delay: 0.3s; }
+    .delay-4 { transition-delay: 0.4s; }
+    .delay-5 { transition-delay: 0.5s; }
+    .hero-blob {
+      position: absolute; border-radius: 50%; filter: blur(80px); opacity: 0.15; pointer-events: none;
+    }
+    .card-hover { transition: transform 0.25s ease, box-shadow 0.25s ease; }
+    .card-hover:hover { transform: translateY(-4px); box-shadow: 0 20px 40px rgba(29,158,117,0.12); }
+  </style>
+</head>
+<body class="bg-white text-gray-900">
+  <div id="navbar-placeholder"></div>
+
+  <!-- Hero -->
+  <section class="relative min-h-screen flex items-center overflow-hidden pt-16">
+    <div class="hero-blob w-96 h-96 bg-mint top-20 right-0 md:right-20"></div>
+    <div class="hero-blob w-64 h-64 bg-mint bottom-20 left-10"></div>
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 w-full py-20 md:py-0">
+      <div class="grid md:grid-cols-2 gap-12 lg:gap-20 items-center">
+        <div>
+          <span class="inline-flex items-center gap-2 text-mint text-xs font-semibold tracking-widest uppercase mb-5 bg-mint-light px-3 py-1.5 rounded-full">
+            <span class="w-1.5 h-1.5 bg-mint rounded-full"></span>
+            Language Development Center
+          </span>
+          <h1 class="text-5xl sm:text-6xl font-bold text-gray-900 leading-tight tracking-tight">
+            아이의 말이<br>
+            <span class="text-mint">자라는 곳</span>
+          </h1>
+          <p class="text-gray-500 mt-6 text-lg leading-relaxed max-w-md">
+            언어재활치료와 키즈카페, 카페가 하나로.<br>
+            전문 재활사와 함께하는 따뜻한 복합문화공간.
+          </p>
+          <div class="flex flex-wrap gap-3 mt-8">
+            <a href="booking.html" class="bg-mint text-white px-7 py-3.5 rounded-xl font-semibold hover:bg-mint-dark transition-colors duration-200 shadow-md shadow-mint/25 text-sm">
+              지금 예약하기
+            </a>
+            <a href="guide.html" class="border border-gray-200 text-gray-700 px-7 py-3.5 rounded-xl font-semibold hover:border-mint hover:text-mint transition-colors duration-200 text-sm">
+              발달가이드 보기
+            </a>
+          </div>
+          <div class="flex flex-wrap items-center gap-6 mt-10 text-sm text-gray-400">
+            <div class="flex items-center gap-2">
+              <svg class="w-4 h-4 text-mint" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+              <span>전문 언어재활사 상주</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <svg class="w-4 h-4 text-mint" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+              <span>온라인 예약 가능</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <svg class="w-4 h-4 text-mint" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+              <span>멤버십 첫달 50% 할인</span>
+            </div>
+          </div>
+        </div>
+        <div class="hidden md:block">
+          <div class="relative bg-mint-light rounded-3xl p-8">
+            <div class="grid grid-cols-2 gap-3 mb-3">
+              <div class="bg-white rounded-2xl p-5 shadow-sm">
+                <div class="text-3xl font-bold text-mint mb-1">4명</div>
+                <div class="text-xs text-gray-500 font-medium">전문 재활사</div>
+              </div>
+              <div class="bg-white rounded-2xl p-5 shadow-sm">
+                <div class="text-3xl font-bold text-mint mb-1">100%</div>
+                <div class="text-xs text-gray-500 font-medium">국가공인 자격</div>
+              </div>
+              <div class="bg-white rounded-2xl p-5 shadow-sm">
+                <div class="text-3xl font-bold text-mint mb-1">3개</div>
+                <div class="text-xs text-gray-500 font-medium">테마 공간</div>
+              </div>
+              <div class="bg-white rounded-2xl p-5 shadow-sm">
+                <div class="text-3xl font-bold text-mint mb-1">무료</div>
+                <div class="text-xs text-gray-500 font-medium">첫 상담</div>
+              </div>
+            </div>
+            <div class="bg-white rounded-2xl p-5 shadow-sm flex items-center gap-3">
+              <div class="w-10 h-10 bg-mint-light rounded-full flex items-center justify-center flex-shrink-0">
+                <svg class="w-5 h-5 text-mint" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg>
+              </div>
+              <p class="text-gray-600 text-sm leading-relaxed">"아이의 첫 단어부터 유창한 대화까지,<br>함께 걸어갑니다."</p>
+            </div>
+            <div class="absolute -top-3 -right-3 bg-mint text-white text-xs font-bold px-3 py-1.5 rounded-full shadow">
+              신규 첫달 50% OFF
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="absolute bottom-10 left-1/2 -translate-x-1/2 animate-bounce hidden md:block">
+      <svg class="w-5 h-5 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+    </div>
+  </section>
+
+  <!-- Feature Strip -->
+  <section class="py-16 bg-gray-50 border-y border-gray-100">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6">
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-8">
+        <div class="fade-in flex items-start gap-4">
+          <div class="w-12 h-12 bg-mint-light rounded-xl flex items-center justify-center flex-shrink-0">
+            <svg class="w-6 h-6 text-mint" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M14.828 14.828a4 4 0 01-5.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          </div>
+          <div>
+            <h3 class="font-bold text-gray-900 mb-1">플레이존</h3>
+            <p class="text-sm text-gray-500 leading-relaxed">감각 자극 놀이기구와 역할놀이로 자연스럽게 언어를 경험해요.</p>
+          </div>
+        </div>
+        <div class="fade-in delay-2 flex items-start gap-4">
+          <div class="w-12 h-12 bg-mint-light rounded-xl flex items-center justify-center flex-shrink-0">
+            <svg class="w-6 h-6 text-mint" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/></svg>
+          </div>
+          <div>
+            <h3 class="font-bold text-gray-900 mb-1">스피치존</h3>
+            <p class="text-sm text-gray-500 leading-relaxed">전문 언어재활사와 1:1 또는 소그룹 치료로 맞춤 케어를 받아요.</p>
+          </div>
+        </div>
+        <div class="fade-in delay-3 flex items-start gap-4">
+          <div class="w-12 h-12 bg-mint-light rounded-xl flex items-center justify-center flex-shrink-0">
+            <svg class="w-6 h-6 text-mint" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3 6l3 1m0 0l-3 9a5.002 5.002 0 006.001 0M6 7l3 9M6 7l6-2m6 2l3-1m-3 1l-3 9a5.002 5.002 0 006.001 0M18 7l3 9m-3-9l-6-2m0-2v2m0 16V5m0 16H9m3 0h3"/></svg>
+          </div>
+          <div>
+            <h3 class="font-bold text-gray-900 mb-1">패밀리카페</h3>
+            <p class="text-sm text-gray-500 leading-relaxed">부모는 합리적인 가격으로 카페를 즐기며 자녀를 기다릴 수 있어요.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Problem-Solution -->
+  <section class="py-24 sm:py-32">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6">
+      <div class="text-center mb-16 fade-in">
+        <span class="text-mint text-sm font-semibold tracking-wider">WHY US</span>
+        <h2 class="text-3xl sm:text-4xl font-bold text-gray-900 mt-3 mb-4">이런 걱정, 저희가 해결합니다</h2>
+        <p class="text-gray-500 max-w-xl mx-auto">언어발달 치료에 대한 5가지 고민을 <strong class="text-gray-700">금박원해요</strong>이 함께 해결해드려요.</p>
+      </div>
+      <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-5">
+        <div class="fade-in delay-1 card-hover bg-white border border-gray-100 rounded-2xl p-6 shadow-sm">
+          <div class="w-10 h-10 bg-rose-50 rounded-xl flex items-center justify-center mb-4">
+            <svg class="w-5 h-5 text-rose-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg>
+          </div>
+          <div class="text-xs text-rose-400 font-semibold mb-2">걱정 01</div>
+          <h3 class="font-bold text-gray-900 mb-2">"치료 받는 게 창피해요"</h3>
+          <p class="text-sm text-gray-500 leading-relaxed mb-3">언어치료에 대한 부정적 시선이 두려워 망설이는 분들이 많아요.</p>
+          <div class="h-px bg-gray-100 my-3"></div>
+          <div class="flex items-start gap-2">
+            <svg class="w-4 h-4 text-mint mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+            <p class="text-sm text-gray-700 font-medium">인식개선 캠페인 + SNS 공유 문화로 자연스럽게</p>
+          </div>
+        </div>
+        <div class="fade-in delay-2 card-hover bg-white border border-gray-100 rounded-2xl p-6 shadow-sm">
+          <div class="w-10 h-10 bg-amber-50 rounded-xl flex items-center justify-center mb-4">
+            <svg class="w-5 h-5 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          </div>
+          <div class="text-xs text-amber-400 font-semibold mb-2">걱정 02</div>
+          <h3 class="font-bold text-gray-900 mb-2">"비용이 너무 부담돼요"</h3>
+          <p class="text-sm text-gray-500 leading-relaxed mb-3">치료비 + 키즈카페 + 카페 비용이 쌓이면 만만치 않죠.</p>
+          <div class="h-px bg-gray-100 my-3"></div>
+          <div class="flex items-start gap-2">
+            <svg class="w-4 h-4 text-mint mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+            <p class="text-sm text-gray-700 font-medium">신규 50%, 지인추천 20%, 형제자매 무료 혜택</p>
+          </div>
+        </div>
+        <div class="fade-in delay-3 card-hover bg-white border border-gray-100 rounded-2xl p-6 shadow-sm">
+          <div class="w-10 h-10 bg-blue-50 rounded-xl flex items-center justify-center mb-4">
+            <svg class="w-5 h-5 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+          </div>
+          <div class="text-xs text-blue-400 font-semibold mb-2">걱정 03</div>
+          <h3 class="font-bold text-gray-900 mb-2">"어디서 정보를 얻어야 할지"</h3>
+          <p class="text-sm text-gray-500 leading-relaxed mb-3">아이 언어발달 기준이 뭔지, 어떻게 도와야 할지 막막해요.</p>
+          <div class="h-px bg-gray-100 my-3"></div>
+          <div class="flex items-start gap-2">
+            <svg class="w-4 h-4 text-mint mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+            <p class="text-sm text-gray-700 font-medium">연령별 발달가이드 + 전문 재활사 무료 상담</p>
+          </div>
+        </div>
+        <div class="fade-in delay-1 card-hover bg-white border border-gray-100 rounded-2xl p-6 shadow-sm">
+          <div class="w-10 h-10 bg-purple-50 rounded-xl flex items-center justify-center mb-4">
+            <svg class="w-5 h-5 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          </div>
+          <div class="text-xs text-purple-400 font-semibold mb-2">걱정 04</div>
+          <h3 class="font-bold text-gray-900 mb-2">"대기 시간이 너무 길어요"</h3>
+          <p class="text-sm text-gray-500 leading-relaxed mb-3">치료 대기 중 아이와 뭘 해야 할지, 지쳐가는 부모들.</p>
+          <div class="h-px bg-gray-100 my-3"></div>
+          <div class="flex items-start gap-2">
+            <svg class="w-4 h-4 text-mint mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+            <p class="text-sm text-gray-700 font-medium">온라인 예약 + 대기 중 설문/자료 제공</p>
+          </div>
+        </div>
+        <div class="fade-in delay-2 card-hover bg-white border border-gray-100 rounded-2xl p-6 shadow-sm">
+          <div class="w-10 h-10 bg-green-50 rounded-xl flex items-center justify-center mb-4">
+            <svg class="w-5 h-5 text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 6l3 1m0 0l-3 9a5.002 5.002 0 006.001 0M6 7l3 9M6 7l6-2m6 2l3-1m-3 1l-3 9a5.002 5.002 0 006.001 0M18 7l3 9m-3-9l-6-2m0-2v2m0 16V5m0 16H9m3 0h3"/></svg>
+          </div>
+          <div class="text-xs text-green-400 font-semibold mb-2">걱정 05</div>
+          <h3 class="font-bold text-gray-900 mb-2">"카페 메뉴가 애매해요"</h3>
+          <p class="text-sm text-gray-500 leading-relaxed mb-3">아이랑 같이 먹을 수 있는 메뉴가 없는 카페들.</p>
+          <div class="h-px bg-gray-100 my-3"></div>
+          <div class="flex items-start gap-2">
+            <svg class="w-4 h-4 text-mint mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+            <p class="text-sm text-gray-700 font-medium">아동 전용 음료 + 키즈 친화 메뉴 다양하게</p>
+          </div>
+        </div>
+        <div class="fade-in delay-3 bg-mint rounded-2xl p-6 flex flex-col justify-between">
+          <div>
+            <div class="text-mint-light text-xs font-semibold mb-3">지금 바로 시작하세요</div>
+            <h3 class="text-white font-bold text-xl mb-3">걱정은 이제 그만,<br>함께 해결해요</h3>
+            <p class="text-mint-light text-sm leading-relaxed">전문 상담부터 예약까지,<br>모든 과정이 쉽고 빠릅니다.</p>
+          </div>
+          <a href="booking.html" class="mt-6 bg-white text-mint text-sm font-bold px-5 py-3 rounded-xl hover:bg-gray-50 transition-colors text-center block">
+            예약 시작하기 →
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Spaces -->
+  <section class="py-24 bg-gray-50">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6">
+      <div class="text-center mb-16 fade-in">
+        <span class="text-mint text-sm font-semibold tracking-wider">OUR SPACES</span>
+        <h2 class="text-3xl sm:text-4xl font-bold text-gray-900 mt-3 mb-4">세 가지 공간, 하나의 경험</h2>
+        <p class="text-gray-500">아이의 성장 단계에 맞게 설계된 전문 공간들을 소개합니다.</p>
+      </div>
+      <div class="grid md:grid-cols-3 gap-6">
+        <div class="fade-in delay-1 card-hover bg-white rounded-3xl overflow-hidden shadow-sm border border-gray-100">
+          <div class="h-48 bg-gradient-to-br from-mint-light to-emerald-100 flex items-center justify-center relative">
+            <svg class="w-20 h-20 text-mint opacity-30" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M14.828 14.828a4 4 0 01-5.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            <div class="absolute inset-0 flex items-center justify-center">
+              <div class="text-center">
+                <div class="text-5xl mb-2">🎪</div>
+              </div>
+            </div>
+            <div class="absolute top-4 left-4 bg-white text-mint text-xs font-bold px-3 py-1 rounded-full">ZONE 1</div>
+          </div>
+          <div class="p-6">
+            <h3 class="text-xl font-bold text-gray-900 mb-2">플레이존</h3>
+            <p class="text-gray-500 text-sm leading-relaxed mb-4">감각 자극 놀이기구, 역할놀이 코너, 모래놀이 등 다양한 활동으로 언어발달을 자연스럽게 유도합니다.</p>
+            <ul class="space-y-1.5">
+              <li class="flex items-center gap-2 text-xs text-gray-500"><span class="w-1.5 h-1.5 bg-mint rounded-full"></span>감각통합 놀이기구</li>
+              <li class="flex items-center gap-2 text-xs text-gray-500"><span class="w-1.5 h-1.5 bg-mint rounded-full"></span>역할놀이 / 상상놀이 코너</li>
+              <li class="flex items-center gap-2 text-xs text-gray-500"><span class="w-1.5 h-1.5 bg-mint rounded-full"></span>연령별 맞춤 장난감</li>
+            </ul>
+          </div>
+        </div>
+        <div class="fade-in delay-2 card-hover bg-white rounded-3xl overflow-hidden shadow-sm border border-gray-100">
+          <div class="h-48 bg-gradient-to-br from-sky-50 to-blue-100 flex items-center justify-center relative">
+            <div class="absolute inset-0 flex items-center justify-center">
+              <div class="text-5xl">🎙️</div>
+            </div>
+            <div class="absolute top-4 left-4 bg-white text-sky-500 text-xs font-bold px-3 py-1 rounded-full">ZONE 2</div>
+          </div>
+          <div class="p-6">
+            <h3 class="text-xl font-bold text-gray-900 mb-2">스피치존</h3>
+            <p class="text-gray-500 text-sm leading-relaxed mb-4">자격을 갖춘 언어재활사가 1:1 또는 소그룹으로 맞춤형 언어재활치료를 제공합니다.</p>
+            <ul class="space-y-1.5">
+              <li class="flex items-center gap-2 text-xs text-gray-500"><span class="w-1.5 h-1.5 bg-sky-400 rounded-full"></span>1:1 맞춤 언어재활치료</li>
+              <li class="flex items-center gap-2 text-xs text-gray-500"><span class="w-1.5 h-1.5 bg-sky-400 rounded-full"></span>소그룹 집단치료</li>
+              <li class="flex items-center gap-2 text-xs text-gray-500"><span class="w-1.5 h-1.5 bg-sky-400 rounded-full"></span>부모 코칭 프로그램</li>
+            </ul>
+          </div>
+        </div>
+        <div class="fade-in delay-3 card-hover bg-white rounded-3xl overflow-hidden shadow-sm border border-gray-100">
+          <div class="h-48 bg-gradient-to-br from-amber-50 to-orange-100 flex items-center justify-center relative">
+            <div class="absolute inset-0 flex items-center justify-center">
+              <div class="text-5xl">☕</div>
+            </div>
+            <div class="absolute top-4 left-4 bg-white text-amber-500 text-xs font-bold px-3 py-1 rounded-full">ZONE 3</div>
+          </div>
+          <div class="p-6">
+            <h3 class="text-xl font-bold text-gray-900 mb-2">패밀리카페</h3>
+            <p class="text-gray-500 text-sm leading-relaxed mb-4">아이가 치료받는 동안 부모님이 편안하게 쉬실 수 있는 카페 공간. 아동 전용 음료도 준비되어 있어요.</p>
+            <ul class="space-y-1.5">
+              <li class="flex items-center gap-2 text-xs text-gray-500"><span class="w-1.5 h-1.5 bg-amber-400 rounded-full"></span>아동 전용 논카페인 음료</li>
+              <li class="flex items-center gap-2 text-xs text-gray-500"><span class="w-1.5 h-1.5 bg-amber-400 rounded-full"></span>건강한 베이커리 & 스낵</li>
+              <li class="flex items-center gap-2 text-xs text-gray-500"><span class="w-1.5 h-1.5 bg-amber-400 rounded-full"></span>합리적인 멤버십 가격</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="text-center mt-10 fade-in">
+        <a href="about.html" class="text-mint font-semibold text-sm hover:underline inline-flex items-center gap-1">
+          공간 자세히 보기
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- OUR VALUE -->
+  <section class="py-24">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6">
+      <div class="text-center mb-16 fade-in">
+        <span class="text-mint text-sm font-semibold tracking-wider">OUR VALUE</span>
+        <h2 class="text-3xl sm:text-4xl font-bold text-gray-900 mt-3 mb-4">금박원해요만의 차별점</h2>
+        <p class="text-gray-500 max-w-xl mx-auto">치료가 일상이 되고, 일상이 치료가 되는 공간을 만들어갑니다.</p>
+      </div>
+      <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        <div class="fade-in delay-1 card-hover bg-white border border-gray-100 rounded-2xl p-6 shadow-sm">
+          <div class="w-12 h-12 bg-mint-light rounded-xl flex items-center justify-center mb-4">
+            <svg class="w-6 h-6 text-mint" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+          </div>
+          <div class="text-xs text-mint font-bold mb-2 tracking-wider">01</div>
+          <h3 class="font-bold text-gray-900 mb-2">통합 발달 환경</h3>
+          <p class="text-sm text-gray-500 leading-relaxed">치료·놀이·휴식이 한 공간에. "치료받으러 가는 곳이 아니라, 놀러 가는데 치료도 되는 곳"</p>
+        </div>
+        <div class="fade-in delay-2 card-hover bg-white border border-gray-100 rounded-2xl p-6 shadow-sm">
+          <div class="w-12 h-12 bg-purple-50 rounded-xl flex items-center justify-center mb-4">
+            <svg class="w-6 h-6 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+          </div>
+          <div class="text-xs text-purple-400 font-bold mb-2 tracking-wider">02</div>
+          <h3 class="font-bold text-gray-900 mb-2">통합놀이 (Inclusive Play)</h3>
+          <p class="text-sm text-gray-500 leading-relaxed">일반 아동과 발달지연 아동이 함께 노는 환경. 또래 모델링 효과 + 어릴 때부터 다양성 인식 형성.</p>
+        </div>
+        <div class="fade-in delay-3 card-hover bg-white border border-gray-100 rounded-2xl p-6 shadow-sm">
+          <div class="w-12 h-12 bg-amber-50 rounded-xl flex items-center justify-center mb-4">
+            <svg class="w-6 h-6 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3 6l3 1m0 0l-3 9a5.002 5.002 0 006.001 0M6 7l3 9M6 7l6-2m6 2l3-1m-3 1l-3 9a5.002 5.002 0 006.001 0M18 7l3 9m-3-9l-6-2m0-2v2m0 16V5m0 16H9m3 0h3"/></svg>
+          </div>
+          <div class="text-xs text-amber-500 font-bold mb-2 tracking-wider">03</div>
+          <h3 class="font-bold text-gray-900 mb-2">카페 브랜드 콜라보</h3>
+          <p class="text-sm text-gray-500 leading-relaxed">유명 카페 브랜드와 협업. 브랜드 ESG 이미지 + 센터 신뢰도 + 부모 편안한 대기. Win-Win-Win 구조.</p>
+        </div>
+        <div class="fade-in delay-4 card-hover bg-white border border-gray-100 rounded-2xl p-6 shadow-sm">
+          <div class="w-12 h-12 bg-rose-50 rounded-xl flex items-center justify-center mb-4">
+            <svg class="w-6 h-6 text-rose-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg>
+          </div>
+          <div class="text-xs text-rose-400 font-bold mb-2 tracking-wider">04</div>
+          <h3 class="font-bold text-gray-900 mb-2">인식개선 프로그램</h3>
+          <p class="text-sm text-gray-500 leading-relaxed">요리·미술·음악 그룹 활동과 부모 커뮤니티로 일반·발달지연 아동이 함께하며 자연스럽게 편견 해소.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SNS Campaign Strip -->
+  <section class="py-16 bg-white">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6">
+      <div class="bg-gray-900 rounded-3xl p-8 sm:p-12 flex flex-col md:flex-row items-center gap-8 fade-in">
+        <div class="flex-1">
+          <span class="text-mint text-xs font-semibold tracking-widest uppercase"># 말이자라는순간</span>
+          <h2 class="text-white text-2xl sm:text-3xl font-bold mt-3 mb-4">우리 아이의 성장을<br>함께 나눠요</h2>
+          <p class="text-gray-400 text-sm leading-relaxed">SNS에 <strong class="text-gray-200">#말이자라는순간</strong> 해시태그와 함께 공유하면<br>다음 방문 <strong class="text-mint">10% 할인</strong> 쿠폰을 드려요.</p>
+        </div>
+        <div class="flex gap-4 flex-wrap justify-center">
+          <div class="bg-gray-800 rounded-2xl p-4 text-center w-32">
+            <div class="text-2xl mb-2">📸</div>
+            <div class="text-xs text-gray-400">인스타그램<br>공유</div>
+          </div>
+          <div class="bg-gray-800 rounded-2xl p-4 text-center w-32">
+            <div class="text-2xl mb-2">🎬</div>
+            <div class="text-xs text-gray-400">틱톡<br>공유</div>
+          </div>
+          <div class="bg-gray-800 rounded-2xl p-4 text-center w-32">
+            <div class="text-2xl mb-2">📝</div>
+            <div class="text-xs text-gray-400">네이버블로그<br>공유</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="py-24 bg-mint">
+    <div class="max-w-3xl mx-auto px-4 sm:px-6 text-center fade-in">
+      <h2 class="text-3xl sm:text-4xl font-bold text-white mb-4">오늘 시작해보세요</h2>
+      <p class="text-mint-light text-lg mb-8">첫 달 멤버십 50% 할인 + 발달 평가 무료 제공<br>지금 예약하시면 바로 이용 가능합니다.</p>
+      <div class="flex flex-wrap gap-4 justify-center">
+        <a href="booking.html" class="bg-white text-mint font-bold px-8 py-4 rounded-xl hover:bg-gray-50 transition-colors text-sm shadow-lg">
+          예약하기
+        </a>
+        <a href="membership.html" class="border border-white/30 text-white font-semibold px-8 py-4 rounded-xl hover:bg-white/10 transition-colors text-sm">
+          멤버십 보기
+        </a>
+      </div>
+      <p class="text-mint-light/70 text-xs mt-6">별도 가입 없이 예약 가능 · 취소 수수료 없음 · 24시간 온라인 예약</p>
+    </div>
+  </section>
+
+  <div id="footer-placeholder"></div>
+  <script src="layout.js"></script>
+</body>
+</html>
